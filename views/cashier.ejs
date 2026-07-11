@@ -1,0 +1,594 @@
+<%- include('layouts/header') %>
+
+<%
+    // Helper warna avatar per kategori (dipertahankan dari versi lama)
+    const avatarColors = ['sky', 'green', 'rose', 'amber', 'violet', 'indigo', 'orange'];
+    const colorForCategory = (cat) => {
+        const str = (cat || '').toString();
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+        return avatarColors[hash % avatarColors.length];
+    };
+    const uniqueCategories = [...new Set(products.map(p => p.category))];
+    const totalStock = products.reduce((s, p) => s + (parseInt(p.stock) || 0), 0);
+%>
+
+<!-- Header -->
+<div class="mb-6 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+        <h2 class="text-2xl md:text-3xl font-black text-slate-800 tracking-tight font-outfit">Kasir POS &amp; Pengecekan Stok</h2>
+        <p class="text-slate-500 text-xs mt-1">Gunakan panel ini untuk memproses penjualan pelanggan dan memeriksa stok iPhone yang tersedia.</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <% if (canSwitchBranch && branches.length > 0) { %>
+            <select onchange="window.location.href = '/finance/cashier?branch_id=' + this.value" class="clay-input px-3 py-2.5 text-xs font-bold cursor-pointer">
+                <% branches.forEach(b => { %>
+                    <option value="<%= b.id %>" <%= parseInt(selectedBranchId) === b.id ? 'selected' : '' %>><%= b.name %></option>
+                <% }) %>
+            </select>
+        <% } %>
+        <div class="clay-card bg-emerald-100 border-emerald-200 text-emerald-700 px-4 py-2.5 rounded-2xl flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="font-black text-xs font-outfit">Sistem Kasir Aktif</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs: Kasir / Cek Stok -->
+<div class="relative z-10 flex items-center gap-2 mb-5 p-1 bg-white/70 border border-slate-100 rounded-2xl w-fit shadow-sm">
+    <button id="tabBtnKasir" onclick="switchPosTab('kasir')" class="cursor-pointer px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider font-outfit transition-all bg-slate-800 text-white shadow-sm">
+        Kasir
+    </button>
+    <button id="tabBtnStok" onclick="switchPosTab('stok')" class="cursor-pointer px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider font-outfit transition-all text-slate-500 hover:text-slate-700 flex items-center gap-1.5">
+        Cek Stok
+        <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[9px] font-black"><%= products.length %></span>
+    </button>
+</div>
+
+<!-- ==================== PANEL: KASIR ==================== -->
+<div id="posKasirPanel" class="relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Area Produk (grid kartu) -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+
+            <!-- Kontrol: kategori + cari -->
+            <div class="clay-card p-4 flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="relative flex-1">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        </span>
+                        <input type="text" id="posSearchInput" oninput="filterProducts()" placeholder="Cari model / varian iPhone..." class="w-full pl-11 pr-4 py-2.5 clay-input rounded-2xl text-xs font-bold">
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 shrink-0 pl-1">Klik kartu untuk menambah ke keranjang</span>
+                </div>
+                <div id="posCategoryTabs" class="flex flex-wrap gap-2">
+                    <button type="button" class="pos-category-tab clay-tab clay-tab-active clay-tab-blue" data-category="Semua">Semua</button>
+                    <% uniqueCategories.forEach(cat => { %>
+                        <button type="button" class="pos-category-tab clay-tab" data-category="<%= cat %>"><%= cat %></button>
+                    <% }) %>
+                </div>
+            </div>
+
+            <!-- Grid kartu produk -->
+            <% if (products.length === 0) { %>
+                <div class="clay-card p-10 flex flex-col items-center gap-3 text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                    <p class="text-xs font-bold text-slate-400 text-center">Belum ada data persediaan iPhone terdaftar di cabang Anda.</p>
+                </div>
+            <% } else { %>
+                <div class="max-h-[62vh] overflow-y-auto pr-1 -mr-1">
+                <div id="posProductGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <% products.forEach(prod => {
+                        const soldOut = (parseInt(prod.stock) || 0) === 0;
+                    %>
+                        <button
+                            type="button"
+                            onclick="selectProduct(<%= prod.id %>)"
+                            <%= soldOut ? 'disabled' : '' %>
+                            class="pos-product-card clay-card p-4 text-left flex flex-col gap-2.5 <%= soldOut ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:-translate-y-0.5 transition-transform' %>"
+                            data-id="<%= prod.id %>"
+                            data-name="<%= prod.model_name %>"
+                            data-variant="<%= prod.variant %>"
+                            data-price="<%= prod.selling_price %>"
+                            data-stock="<%= prod.stock %>"
+                            data-category="<%= prod.category %>"
+                            data-tracks-imei="<%= prod.tracks_imei ? '1' : '0' %>">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="clay-avatar clay-avatar-<%= colorForCategory(prod.category) %>"><%= (prod.model_name || '?').trim().charAt(0).toUpperCase() %></span>
+                                <% if (soldOut) { %>
+                                    <span class="inline-block px-2 py-0.5 rounded-lg text-[8.5px] font-black clay-rose uppercase tracking-wider">Habis</span>
+                                <% } else if (prod.stock <= 2) { %>
+                                    <span class="inline-block px-2 py-0.5 rounded-lg text-[8.5px] font-black clay-amber uppercase tracking-wider"><%= prod.stock %> Unit</span>
+                                <% } else { %>
+                                    <span class="inline-block px-2 py-0.5 rounded-lg text-[8.5px] font-black clay-blue uppercase tracking-wider"><%= prod.stock %> Unit</span>
+                                <% } %>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-800 font-outfit text-xs leading-tight truncate"><%= prod.model_name %></p>
+                                <p class="text-[10px] text-slate-400 font-medium truncate"><%= prod.variant %></p>
+                            </div>
+                            <p class="font-black text-emerald-600 font-outfit text-sm mt-auto">Rp <%= parseFloat(prod.selling_price || 0).toLocaleString('id-ID') %></p>
+                        </button>
+                    <% }) %>
+                </div>
+                <div id="posNoMatch" class="hidden clay-card p-8 flex flex-col items-center gap-2 text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <p class="text-xs font-bold text-slate-400">Tidak ada produk yang cocok</p>
+                </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Panel Keranjang (sticky) -->
+        <div class="lg:col-span-1">
+            <div class="clay-card p-6 lg:sticky lg:top-24 flex flex-col gap-5">
+                <h3 class="text-xs font-bold text-emerald-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    Ringkasan Transaksi (POS Cart)
+                </h3>
+
+                <form action="/finance/income" method="POST" onsubmit="prepareSubmit(event)" class="space-y-4 text-xs">
+                    <input type="hidden" name="branch_id" value="<%= selectedBranchId %>">
+                    <input type="hidden" name="cart_data" id="cartData">
+
+                    <!-- Sales Picker -->
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1.5 pl-1.5 uppercase tracking-wider text-[10px]">Sales / Penjual</label>
+                        <select name="employee_id" required class="w-full p-3 clay-input cursor-pointer text-xs">
+                            <% if (employees.length === 0) { %>
+                                <option value="" disabled>Belum ada karyawan terdaftar</option>
+                            <% } else { %>
+                                <% employees.forEach(emp => { %>
+                                    <option value="<%= emp.id %>" <%= emp.name.toLowerCase() === user.name.toLowerCase() ? 'selected' : '' %>>
+                                        <%= emp.name %> (<%= emp.position %>)
+                                    </option>
+                                <% }) %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <!-- Shopping Items Wrapper -->
+                    <div class="bg-slate-50/50 border border-slate-100 p-4 rounded-2xl max-h-64 overflow-y-auto space-y-3" id="cartItemsList">
+                        <p class="text-slate-400 italic text-center text-[10px] py-4">Keranjang belanja kosong</p>
+                    </div>
+
+                    <!-- Total Summary -->
+                    <div class="clay-total-gold flex justify-between items-center font-bold text-xs">
+                        <span class="text-slate-500">Total Tagihan:</span>
+                        <span class="text-gold font-black text-sm" id="cartTotalPrice">Rp 0</span>
+                    </div>
+
+                    <button type="submit" id="checkoutBtn" disabled class="w-full py-3.5 clay-btn clay-blue opacity-50 cursor-not-allowed text-xs uppercase tracking-wider mt-2">
+                        Kirim Transaksi &amp; Cetak Nota
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaksi 15 menit terakhir -->
+    <div class="clay-card p-6 mt-6">
+        <h3 class="text-xs font-bold mb-4 text-rose-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+            Transaksi Saya (15 Menit Terakhir)
+        </h3>
+        <% if (recentSales.length === 0) { %>
+            <p class="text-xs text-slate-400 italic">Belum ada transaksi dalam 15 menit terakhir.</p>
+        <% } else { %>
+            <div class="max-h-[420px] overflow-y-auto overflow-x-auto">
+                <table class="w-full text-left text-xs" style="border-spacing: 0 6px; border-collapse: separate;">
+                    <thead class="sticky top-0 z-10 text-slate-400">
+                        <tr>
+                            <th class="p-2 pl-3 bg-white">Invoice</th>
+                            <th class="p-2 bg-white">Produk</th>
+                            <th class="p-2 bg-white">Qty</th>
+                            <th class="p-2 bg-white">Total</th>
+                            <th class="p-2 bg-white">Status</th>
+                            <th class="p-2 pr-3 text-center bg-white">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% recentSales.forEach(sale => { %>
+                            <tr class="clay-row bg-slate-50/60">
+                                <td class="p-2 pl-3 font-mono"><%= sale.invoice_number %></td>
+                                <td class="p-2"><%= sale.model_name %> <%= sale.variant %></td>
+                                <td class="p-2"><%= sale.quantity %></td>
+                                <td class="p-2">Rp <%= parseFloat(sale.total_selling_price).toLocaleString('id-ID') %></td>
+                                <td class="p-2">
+                                    <% if (sale.status === 'Voided') { %>
+                                        <span class="text-rose-500 font-bold">Dibatalkan</span>
+                                    <% } else { %>
+                                        <span class="text-emerald-600 font-bold">Selesai</span>
+                                    <% } %>
+                                </td>
+                                <td class="p-2 pr-3 text-center">
+                                    <% if (sale.status === 'Completed') { %>
+                                        <form action="/finance/income/<%= sale.id %>/void" method="POST" class="inline" onsubmit="return confirm('Batalkan transaksi ini? Stok & IMEI akan dikembalikan.')">
+                                            <button type="submit" class="cursor-pointer px-3 py-1 bg-rose-100 text-rose-600 hover:bg-rose-200 font-bold rounded-lg text-[10px] uppercase">Batalkan</button>
+                                        </form>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- ==================== PANEL: CEK STOK ==================== -->
+<div id="posStokPanel" class="hidden relative z-10">
+    <div class="clay-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h3 class="text-xs font-bold text-emerald-600 uppercase tracking-wider font-outfit">Persediaan Stok Barang Ritel</h3>
+            <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100"><%= products.length %> jenis produk</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100"><%= totalStock %> unit total</span>
+            </div>
+        </div>
+        <div class="max-h-[520px] overflow-y-auto overflow-x-auto">
+            <table class="w-full text-left text-xs" style="border-spacing: 0 6px; border-collapse: separate;">
+                <thead class="sticky top-0 z-10">
+                    <tr class="text-slate-400 font-outfit">
+                        <th class="pb-3 pl-3 bg-white">Model iPhone</th>
+                        <th class="pb-3 bg-white">Varian &amp; Warna</th>
+                        <th class="pb-3 text-right bg-white">Harga Jual Satuan</th>
+                        <th class="pb-3 pr-3 text-center bg-white">Sisa Stok</th>
+                    </tr>
+                </thead>
+                <tbody class="text-slate-700">
+                    <% if (products.length === 0) { %>
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-slate-500 italic">Belum ada data persediaan iPhone terdaftar di cabang Anda.</td>
+                        </tr>
+                    <% } else { %>
+                        <% products.forEach(prod => { %>
+                            <tr class="clay-row bg-slate-50/60">
+                                <td class="py-2.5 pl-3 font-outfit">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="clay-avatar clay-avatar-<%= colorForCategory(prod.category) %>"><%= (prod.model_name || '?').trim().charAt(0).toUpperCase() %></span>
+                                        <div>
+                                            <div class="font-bold text-slate-800 leading-tight"><%= prod.model_name %></div>
+                                            <div class="text-[10px] text-slate-400 font-medium leading-tight"><%= prod.category %></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-2.5 text-slate-500 font-medium"><%= prod.variant %></td>
+                                <td class="py-2.5 text-right font-black text-emerald-600">Rp <%= parseFloat(prod.selling_price || 0).toLocaleString('id-ID') %></td>
+                                <td class="py-2.5 pr-3 text-center font-outfit">
+                                    <% if (prod.stock === 0) { %>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold clay-rose">HABIS</span>
+                                    <% } else if (prod.stock <= 2) { %>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold clay-amber"><%= prod.stock %> Unit</span>
+                                    <% } else { %>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold clay-blue"><%= prod.stock %> Unit</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL: TAMBAH ITEM ==================== -->
+<div id="addItemModal" class="fixed inset-0 bg-black/30 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="clay-card rounded-3xl max-w-sm w-full p-6">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="text-xs font-black text-blue-600 uppercase tracking-wider font-outfit flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Tambah Item
+            </h3>
+            <button type="button" onclick="closeAddItemModal()" class="cursor-pointer w-7 h-7 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+
+        <!-- Ringkasan produk terpilih -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 mb-4">
+            <p id="modalProductName" class="font-black text-slate-800 font-outfit text-[13px] leading-tight"></p>
+            <p id="modalProductMeta" class="text-[10px] font-bold text-slate-400 mt-0.5"></p>
+            <div class="flex items-center gap-3 mt-2 text-[10px] font-bold">
+                <span class="text-emerald-600" id="modalProductPrice"></span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500">Stok: <span id="modalProductStock"></span></span>
+            </div>
+        </div>
+
+        <div class="space-y-4 text-xs">
+            <!-- IMEI Picker (muncul untuk produk ber-IMEI) -->
+            <div id="imeiGroup" class="hidden">
+                <label class="block text-slate-500 font-bold mb-1.5 pl-1.5 uppercase tracking-wider text-[10px]">Pilih Nomor IMEI / Serial Unit</label>
+                <select id="posImeiSelect" class="w-full p-3 clay-input cursor-pointer text-xs">
+                    <!-- diisi oleh JS -->
+                </select>
+                <p class="text-[9px] text-slate-400 mt-1 pl-1">Pilih IMEI spesifik pada unit fisik yang diserahkan ke pelanggan.</p>
+            </div>
+
+            <div>
+                <label class="block text-slate-500 font-bold mb-1.5 pl-1.5 uppercase tracking-wider text-[10px]">Jumlah (Qty)</label>
+                <input type="number" id="posQtyInput" min="1" value="1" class="w-full p-3.5 clay-input font-bold text-xs">
+                <p id="imeiQtyNote" class="hidden text-[9px] text-slate-400 mt-1 pl-1">Produk ber-IMEI: kuantitas dikunci 1 unit per entri.</p>
+            </div>
+
+            <div class="flex gap-3 pt-1">
+                <button type="button" onclick="closeAddItemModal()" class="cursor-pointer flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black rounded-xl transition-all text-[9px] uppercase font-outfit">Batal</button>
+                <button type="button" onclick="addItemFromModal()" class="cursor-pointer flex-[2] py-3 clay-btn clay-blue text-[9px] uppercase tracking-wider flex justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                    Masukkan Keranjang
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden: select produk (sumber data untuk logika lama) + data IMEI -->
+<div class="hidden">
+    <select id="posProductSelect">
+        <option value="" disabled selected>Pilih model iPhone...</option>
+        <% products.forEach(prod => { %>
+            <option value="<%= prod.id %>" data-name="<%= prod.model_name %>" data-variant="<%= prod.variant %>" data-price="<%= prod.selling_price %>" data-stock="<%= prod.stock %>" data-category="<%= prod.category %>" data-tracks-imei="<%= prod.tracks_imei ? '1' : '0' %>">
+                <%= prod.model_name %> - <%= prod.variant %>
+            </option>
+        <% }) %>
+    </select>
+</div>
+<div id="pos-imeis-data" data-imeis="<%= JSON.stringify(productItems) %>" class="hidden"></div>
+
+<script>
+    // ================= Data & State =================
+    const dbImeis = JSON.parse(document.getElementById('pos-imeis-data').getAttribute('data-imeis'));
+    const cart = [];
+    let activeCategory = 'Semua';
+
+    // ================= Tabs Kasir / Cek Stok =================
+    function switchPosTab(tab) {
+        const isKasir = tab === 'kasir';
+        document.getElementById('posKasirPanel').classList.toggle('hidden', !isKasir);
+        document.getElementById('posStokPanel').classList.toggle('hidden', isKasir);
+        const btnK = document.getElementById('tabBtnKasir');
+        const btnS = document.getElementById('tabBtnStok');
+        const on = ['bg-slate-800', 'text-white', 'shadow-sm'];
+        const off = ['text-slate-500'];
+        if (isKasir) {
+            btnK.classList.add(...on); btnK.classList.remove(...off);
+            btnS.classList.remove(...on); btnS.classList.add(...off);
+        } else {
+            btnS.classList.add(...on); btnS.classList.remove(...off);
+            btnK.classList.remove(...on); btnK.classList.add(...off);
+        }
+    }
+
+    // ================= Filter kategori + cari (grid kartu) =================
+    document.querySelectorAll('.pos-category-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.pos-category-tab').forEach(t => t.classList.remove('clay-tab-active', 'clay-tab-blue'));
+            this.classList.add('clay-tab-active', 'clay-tab-blue');
+            activeCategory = this.dataset.category;
+            filterProducts();
+        });
+    });
+
+    function filterProducts() {
+        const q = (document.getElementById('posSearchInput')?.value || '').toLowerCase().trim();
+        const cards = document.querySelectorAll('.pos-product-card');
+        let visible = 0;
+        cards.forEach(card => {
+            const matchCat = activeCategory === 'Semua' || card.dataset.category === activeCategory;
+            const hay = (card.dataset.name + ' ' + card.dataset.variant).toLowerCase();
+            const matchSearch = hay.includes(q);
+            const show = matchCat && matchSearch;
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        const nm = document.getElementById('posNoMatch');
+        if (nm) nm.classList.toggle('hidden', visible !== 0);
+    }
+
+    // ================= Pilih produk -> modal =================
+    function selectProduct(productId) {
+        const sel = document.getElementById('posProductSelect');
+        sel.value = String(productId);
+        if (!sel.value) return;
+        const opt = sel.options[sel.selectedIndex];
+
+        document.getElementById('modalProductName').textContent = opt.dataset.name;
+        document.getElementById('modalProductMeta').textContent = opt.dataset.variant;
+        document.getElementById('modalProductPrice').textContent = 'Rp ' + (parseFloat(opt.dataset.price) || 0).toLocaleString('id-ID');
+        document.getElementById('modalProductStock').textContent = (parseInt(opt.dataset.stock) || 0) + ' unit';
+
+        const tracks = opt.dataset.tracksImei === '1';
+        const qty = document.getElementById('posQtyInput');
+        qty.value = 1;
+        qty.disabled = tracks;
+        qty.classList.toggle('opacity-60', tracks);
+        qty.classList.toggle('cursor-not-allowed', tracks);
+        document.getElementById('imeiQtyNote').classList.toggle('hidden', !tracks);
+
+        updateImeiOptions();
+
+        const m = document.getElementById('addItemModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+
+    function closeAddItemModal() {
+        const m = document.getElementById('addItemModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+
+    function addItemFromModal() {
+        const before = cart.length;
+        addToCart();
+        if (cart.length > before) closeAddItemModal();
+    }
+
+    // ================= Logika IMEI (dipertahankan) =================
+    function updateImeiOptions() {
+        const productSelect = document.getElementById('posProductSelect');
+        const imeiGroup = document.getElementById('imeiGroup');
+        const imeiSelect = document.getElementById('posImeiSelect');
+
+        const productId = parseInt(productSelect.value);
+        if (isNaN(productId)) {
+            imeiGroup.classList.add('hidden');
+            return;
+        }
+
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        const productTracksImei = selectedOption && selectedOption.dataset.tracksImei === '1';
+
+        const addedImeis = cart.map(item => item.imei).filter(Boolean);
+        const filteredImeis = dbImeis.filter(item => item.product_id === productId && !addedImeis.includes(item.imei));
+
+        if (productTracksImei) {
+            if (filteredImeis.length === 0) {
+                imeiSelect.innerHTML = '<option value="">-- Stok IMEI Habis --</option>';
+                imeiSelect.disabled = true;
+            } else {
+                imeiSelect.disabled = false;
+                imeiSelect.innerHTML = '<option value="" disabled selected>-- Pilih IMEI Unit (Wajib) --</option>';
+                filteredImeis.forEach(item => {
+                    imeiSelect.innerHTML += `<option value="${item.imei}">${item.imei}</option>`;
+                });
+            }
+            imeiGroup.classList.remove('hidden');
+        } else {
+            imeiSelect.innerHTML = '';
+            imeiGroup.classList.add('hidden');
+        }
+    }
+
+    // ================= Keranjang (dipertahankan) =================
+    function addToCart() {
+        const productSelect = document.getElementById('posProductSelect');
+        const qtyInput = document.getElementById('posQtyInput');
+        const imeiSelect = document.getElementById('posImeiSelect');
+
+        const productId = parseInt(productSelect.value);
+        const qty = parseInt(qtyInput.value);
+        const imei = imeiSelect.value || '';
+
+        if (isNaN(productId) || qty <= 0) {
+            alert('Silakan pilih produk dan jumlah kuantitas yang valid.');
+            return;
+        }
+
+        const option = productSelect.options[productSelect.selectedIndex];
+        const productName = option.getAttribute('data-name');
+        const productVariant = option.getAttribute('data-variant');
+        const productPrice = parseFloat(option.getAttribute('data-price'));
+        const productStock = parseInt(option.getAttribute('data-stock'));
+
+        if (qty > productStock) {
+            alert(`Stok produk tidak mencukupi. Sisa stok: ${productStock} unit.`);
+            return;
+        }
+
+        const productTracksImei = option && option.dataset.tracksImei === '1';
+        if (productTracksImei) {
+            const addedImeis = cart.map(item => item.imei).filter(Boolean);
+            const filteredImeis = dbImeis.filter(item => item.product_id === productId && !addedImeis.includes(item.imei));
+            if (filteredImeis.length === 0) {
+                alert('Stok IMEI untuk produk ini habis. Tidak bisa menjual tanpa mencatat IMEI.');
+                return;
+            }
+            if (!imei) {
+                alert('Peringatan: Untuk produk iPhone, nomor seri IMEI wajib dipilih untuk keperluan garansi ritel.');
+                return;
+            }
+            if (qty !== 1) {
+                alert('Peringatan: Untuk produk ber-IMEI, kuantitas harus 1 per entri keranjang agar pemetaan IMEI akurat. Silakan masukkan satu per satu.');
+                return;
+            }
+        }
+
+        const isDuplicate = cart.some(item => item.imei === imei && imei !== '');
+        if (isDuplicate) {
+            alert('Gagal: Nomor IMEI ini sudah dimasukkan ke dalam keranjang belanja.');
+            return;
+        }
+
+        cart.push({
+            product_id: productId,
+            name: productName,
+            variant: productVariant,
+            price: productPrice,
+            quantity: qty,
+            imei: imei
+        });
+
+        // Reset input
+        productSelect.selectedIndex = 0;
+        qtyInput.value = 1;
+        imeiSelect.innerHTML = '';
+        document.getElementById('imeiGroup').classList.add('hidden');
+
+        renderCart();
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartList = document.getElementById('cartItemsList');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const totalPriceEl = document.getElementById('cartTotalPrice');
+
+        if (cart.length === 0) {
+            cartList.innerHTML = '<p class="text-slate-400 italic text-center text-[10px] py-4">Keranjang belanja kosong</p>';
+            checkoutBtn.disabled = true;
+            checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            totalPriceEl.innerText = 'Rp 0';
+            return;
+        }
+
+        let total = 0;
+        cartList.innerHTML = '';
+
+        cart.forEach((item, index) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+
+            cartList.innerHTML += `
+                <div class="flex justify-between items-start clay-cart-item p-3 relative group">
+                    <div class="space-y-0.5">
+                        <p class="font-bold text-slate-800 font-outfit text-[11px]">${item.name} (${item.variant})</p>
+                        <p class="text-slate-400 text-[10px] font-medium">${item.quantity} Unit x Rp ${item.price.toLocaleString('id-ID')}</p>
+                        ${item.imei ? `<p class="text-[9px] text-blue-600 font-mono font-bold bg-blue-50/50 border border-blue-100 rounded px-1.5 py-0.5 w-fit mt-1">IMEI: ${item.imei}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-800 text-[11px]">Rp ${itemTotal.toLocaleString('id-ID')}</span>
+                        <button type="button" onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 font-bold ml-1.5 p-1 hover:bg-rose-50 rounded-lg cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        totalPriceEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        checkoutBtn.disabled = false;
+        checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function prepareSubmit(event) {
+        if (cart.length === 0) {
+            event.preventDefault();
+            alert('Keranjang belanja kosong.');
+            return;
+        }
+        document.getElementById('cartData').value = JSON.stringify(cart);
+    }
+</script>
+
+<%- include('layouts/footer') %>

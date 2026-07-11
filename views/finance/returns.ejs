@@ -1,0 +1,119 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
+                Retur & Pengembalian
+            </span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Manajemen Retur Unit iPhone</h2>
+        <p class="text-xs text-slate-400 mt-1.5 font-medium">Proses klaim pengembalian barang rusak atau pembatalan penjualan dari pelanggan dan catat jurnal penyeimbang keuangan.</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
+    <!-- Form Input Retur -->
+    <div class="clay-card p-6 h-fit flex flex-col gap-6">
+        <div>
+            <h3 class="text-xs font-bold mb-4 text-rose-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Input Retur Baru
+            </h3>
+            
+            <form action="/finance/returns/process" method="POST" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1.5 pl-1.5 uppercase tracking-wider text-[10px]">Pilih Unit IMEI Terjual</label>
+                    <select name="imei" required class="w-full p-3 clay-input cursor-pointer text-xs font-bold text-slate-800">
+                        <option value="" disabled selected>Pilih nomor IMEI...</option>
+                        <% soldItems.forEach(item => { %>
+                            <option value="<%= item.imei %>">
+                                <%= item.imei %> - <%= item.model_name %> (<%= item.variant %>) [Nota: <%= item.invoice_number %>]
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1.5 pl-1.5 uppercase tracking-wider text-[10px]">Status Pengembalian</label>
+                    <select name="status" required class="w-full p-3 clay-input cursor-pointer text-xs">
+                        <option value="Returned">Returned (Masuk Kembali ke Stok Penjualan)</option>
+                        <option value="Defective">Defective (Rusak/Cacat, Tidak Masuk Stok)</option>
+                    </select>
+                    <p class="text-[9px] text-slate-400 mt-1 pl-1">Returned: stok otomatis bertambah +1. Defective: unit ditandai rusak dan stok tidak berubah.</p>
+                </div>
+
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1.5 pl-1.5 uppercase tracking-wider text-[10px]">Alasan Retur / Catatan</label>
+                    <textarea name="notes" placeholder="Tulis alasan retur..." required rows="3" class="w-full p-3 clay-input text-xs"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 clay-btn clay-rose text-xs uppercase tracking-wider font-outfit mt-4">
+                    Proses Retur & Catat Jurnal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table Logs Retur -->
+    <div class="lg:col-span-2 clay-card p-6">
+        <h3 class="text-xs font-bold mb-5 text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2">
+            <span class="w-7 h-7 flex items-center justify-center bg-rose-100 text-rose-600 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </span>
+            Jurnal Penyeimbang Retur (Refund Logs)
+            <span class="ml-auto text-[9px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg"><%= returnLogs.length %> retur</span>
+        </h3>
+        
+        <div class="overflow-x-auto max-h-[450px]">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b-2 border-slate-100 text-slate-400 font-outfit">
+                        <th class="pb-3 pl-2">Asal Toko</th>
+                        <th class="pb-3">Model & Varian</th>
+                        <th class="pb-3">Ref Invoice</th>
+                        <th class="pb-3 text-center">Tipe</th>
+                        <th class="pb-3 text-right">Refund Dana</th>
+                        <th class="pb-3 text-center">Waktu Retur</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <% if (returnLogs.length === 0) { %>
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-slate-500 italic">Belum ada transaksi retur barang tercatat.</td>
+                        </tr>
+                    <% } else { %>
+                        <% returnLogs.forEach(log => { %>
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 pl-2 font-bold text-slate-500 font-outfit"><%= log.branch_name %></td>
+                                <td class="py-3.5 font-bold text-slate-800 font-outfit">
+                                    <%= log.model_name %> <span class="text-slate-400 font-normal text-[10px] ml-1">(<%= log.variant %>)</span>
+                                </td>
+                                <td class="py-3.5 font-mono font-bold text-slate-600"><%= log.invoice_number %></td>
+                                <td class="py-3.5 text-center">
+                                    <% if (log.invoice_number.includes('-DEFECTIVE')) { %>
+                                        <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20">DEFECTIVE</span>
+                                    <% } else { %>
+                                        <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">RETURNED</span>
+                                    <% } %>
+                                </td>
+                                <td class="py-3.5 text-right font-black text-rose-600">
+                                    - Rp <%= Math.abs(log.total_selling_price).toLocaleString('id-ID') %>
+                                </td>
+                                <td class="py-3.5 text-center text-slate-400 font-medium">
+                                    <%= new Date(log.transaction_date).toLocaleString('id-ID') %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('../layouts/footer') %>

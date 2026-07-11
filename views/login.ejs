@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk -- TrueMargin Enterprise</title>
+    <meta name="description" content="Login ke TrueMargin, sistem manajemen ritel Apple Store multi-cabang terpadu.">
+    <!-- Social Tags (OpenGraph & Twitter Card) -->
+    <meta property="og:title" content="Masuk -- TrueMargin Enterprise">
+    <meta property="og:description" content="Login ke TrueMargin, sistem manajemen ritel Apple Store multi-cabang terpadu.">
+    <meta property="og:image" content="https://truemargin.space/images/social-preview.png">
+    <meta property="og:url" content="https://truemargin.space/auth/login">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            color: #0f172a;
+        }
+        .font-outfit {
+            font-family: 'Outfit', sans-serif !important;
+        }
+        
+        /* Ambient shapes on left panel */
+        .ambient-shape-1 {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, rgba(56, 189, 248, 0) 70%);
+            border-radius: 50%;
+            top: -50px;
+            left: -50px;
+            z-index: 0;
+        }
+        .ambient-shape-2 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(168, 85, 247, 0) 70%);
+            border-radius: 50%;
+            bottom: -50px;
+            right: -50px;
+            z-index: 0;
+        }
+        /* Custom Mini Glass cards for login screen */
+        .mini-clay-badge {
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            border: 1px solid rgba(255, 255, 255, 0.7) !important;
+            box-shadow:
+                inset 1px 1px 2px rgba(255, 255, 255, 0.9),
+                inset -1px -1px 2px rgba(0, 0, 0, 0.01),
+                2px 2px 6px rgba(100, 116, 139, 0.03) !important;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex bg-slate-50 selection:bg-sky-500 selection:text-white">
+
+    <!-- ══════════ LEFT PANEL: BRAND HERO (Classy White Clay Theme - No Scroll) ══════════ -->
+    <div class="hidden lg:flex lg:w-1/2 h-full bg-gradient-to-br from-slate-50 via-slate-100/50 to-sky-100/30 flex-col justify-between p-12 relative overflow-hidden border-r border-slate-200">
+        <!-- Ambient Background Glows -->
+        <div class="ambient-shape-1"></div>
+        <div class="ambient-shape-2"></div>
+
+        <!-- Top: Logo Container -->
+        <div class="flex items-center gap-3.5 relative z-10 select-none">
+            <div class="w-11 h-11 rounded-2xl bg-white border border-white/60 flex items-center justify-center shadow-[inset_1px_1px_3px_#fff,4px_4px_12px_rgba(0,0,0,0.03)]">
+                <img src="/logoweb.png" alt="TrueMargin Logo" class="w-7 h-7 object-contain">
+            </div>
+            <div>
+                <h1 class="text-lg font-black font-outfit tracking-tight text-slate-800 leading-none">TrueMargin<span class="text-sky-500">Pro</span></h1>
+                <p class="text-[9px] font-extrabold tracking-widest text-slate-400 uppercase mt-0.5">Apple Store Enterprise ERP</p>
+            </div>
+        </div>
+
+        <!-- Middle: Title, Copy, and Compact Features -->
+        <div class="max-w-md relative z-10 my-auto flex flex-col justify-center">
+            <h2 class="text-3xl font-black font-outfit text-slate-800 tracking-tight leading-tight mb-3">
+                Kelola Bisnis Ritel Ruko Anda Secara <span class="text-sky-500">Presisi</span>.
+            </h2>
+            <p class="text-slate-500 text-xs sm:text-sm leading-relaxed font-medium mb-6">
+                Platform ERP multi-cabang terpadu untuk jaringan ritel Apple Store. Pantau arus kas keuangan, status transfer gudang, dan SDM dari satu dasbor terpusat.
+            </p>
+
+            <!-- Compact Mini Clay Badges (Completely fits one screen, no paragraphs) -->
+            <div class="grid grid-cols-2 gap-3 w-full max-w-sm">
+                <div class="mini-clay-badge px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 flex-shrink-0"></span>
+                    <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wide">Multi-Cabang</span>
+                </div>
+                <div class="mini-clay-badge px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
+                    <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wide">Keuangan Kas</span>
+                </div>
+                <div class="mini-clay-badge px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-violet-500 flex-shrink-0"></span>
+                    <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wide">Stok IMEI</span>
+                </div>
+                <div class="mini-clay-badge px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0"></span>
+                    <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wide">Akses Karyawan</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom: Footnote -->
+        <div class="relative z-10 text-[9px] font-bold text-slate-400 uppercase tracking-wider select-none">
+            &copy; 2026 TrueMargin Enterprise. Hak Cipta Dilindungi.
+        </div>
+    </div>
+
+    <!-- ══════════ RIGHT PANEL: LOGIN CARD (Classy White Clay Card - Centered) ══════════ -->
+    <div class="w-full lg:w-1/2 h-full flex items-center justify-center p-6 bg-slate-100/50">
+        
+        <div class="clay-card w-full max-w-[400px] p-8 md:p-10 bg-white">
+            
+            <!-- Form Header -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-50 border border-sky-100 shadow-[inset_1px_1px_3px_#fff,0_4px_12px_rgba(14,165,233,0.1)] mb-4 select-none">
+                    <img src="/logoweb.png" alt="TrueMargin Logo" class="w-8 h-8 object-contain">
+                </div>
+                <h3 class="text-xl font-black font-outfit text-slate-800 tracking-tight leading-none">TrueMargin<span class="text-sky-500">Pro</span></h3>
+                <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mt-2">Masuk ke Akun Anda</p>
+            </div>
+
+            <!-- Error Alerts (Clay style) -->
+            <% if (locals.error) { %>
+                <div class="clay-card bg-rose-50 border border-rose-100 text-rose-700 text-xs font-semibold py-3.5 px-4 mb-6 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <!-- Login Form -->
+            <form id="loginForm" action="/auth/login" method="POST" class="space-y-5">
+                
+                <!-- Email Group -->
+                <div>
+                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 pl-1 select-none" for="loginEmail">
+                        Alamat Email Resmi
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
+                            </svg>
+                        </span>
+                        <input id="loginEmail" type="email" name="email" required
+                               placeholder="owner@tokodemo.com" class="w-full pl-11 pr-4 py-3 rounded-2xl clay-input text-xs">
+                    </div>
+                </div>
+
+                <!-- Password Group -->
+                <div>
+                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 pl-1 select-none" for="loginPassword">
+                        Password Keamanan
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </span>
+                        <input id="loginPassword" type="password" name="password" required
+                               placeholder="••••••••" class="w-full pl-11 pr-4 py-3 rounded-2xl clay-input text-xs">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-4 clay-btn clay-blue font-black uppercase text-xs tracking-wider shadow-md mt-6 flex items-center justify-center gap-2">
+                    Masuk ke Sistem
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Bottom Register Link -->
+            <div class="text-center mt-8 pt-5 border-t border-slate-100 text-[11px] text-slate-400 font-semibold select-none">
+                Toko belum terdaftar? 
+                <a href="/auth/register-tenant" class="text-sky-500 font-extrabold hover:text-sky-600 transition-colors ml-1">Mulai Uji Coba Gratis &rarr;</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

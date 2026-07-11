@@ -1,0 +1,742 @@
+<%- include('layouts/header') %>
+
+<!-- Header and Summary Controls -->
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between border-b-2 border-slate-100 pb-6 gap-4 relative z-10">
+    <div>
+        <div class="flex items-center space-x-2 text-[10px] font-bold text-sky-500 uppercase tracking-widest mb-1.5 font-outfit">
+            <span class="flex h-2.5 w-2.5 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500"></span>
+            </span>
+            <span>Real-time Financial Monitor</span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit">Analitik Bisnis & Keuangan</h2>
+        <p class="text-slate-400 text-xs mt-1 font-medium">Laporan terpadu likuiditas kas, valuasi inventaris, dan pergerakan margin profit ritel.</p>
+    </div>
+    
+    <div class="flex flex-wrap items-center gap-3">
+        <!-- Branch Selector for Owner -->
+        <% if (user.role === 'owner') { %>
+            <div class="flex items-center gap-2 bg-white border-2 border-white rounded-2xl px-4 py-2 shadow-sm clay-card">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-outfit">Cabang:</span>
+                <select id="branchFilterSelect" onchange="filterBranch(this.value)" class="bg-transparent text-slate-700 text-xs font-bold focus:outline-none cursor-pointer">
+                    <option value="all" <%= !selectedBranch ? 'selected' : '' %>>Semua Cabang</option>
+                    <% branches.forEach(b => { %>
+                        <option value="<%= b.id %>" <%= selectedBranch == b.id ? 'selected' : '' %>><%= b.name %></option>
+                    <% }) %>
+                </select>
+            </div>
+        <% } else { %>
+            <div class="bg-white border-2 border-white rounded-2xl px-4 py-2 text-xs font-bold text-sky-600 flex items-center gap-2 shadow-sm clay-card">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span>Cabang Terikat</span>
+            </div>
+        <% } %>
+
+        <a href="/finance/export/excel" class="clay-btn clay-emerald text-xs px-4 py-2.5 flex items-center justify-center gap-2 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Unduh Excel
+        </a>
+    </div>
+</div>
+
+<!-- Critical Low Stock Warning Widget -->
+<% 
+  const lowStockProducts = products.filter(p => p.min_stock > 0 && p.stock <= p.min_stock);
+  if (lowStockProducts.length > 0) { 
+%>
+    <div class="clay-card bg-rose-500/10 border-rose-500/20 text-rose-700 p-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+        <div class="flex items-center gap-3">
+            <span class="p-2 bg-rose-100 text-rose-600 rounded-xl relative">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                </span>
+            </span>
+            <div>
+                <h4 class="text-xs font-black uppercase tracking-wider font-outfit">Peringatan Stok Kritis!</h4>
+                <p class="text-[10px] text-slate-500 font-medium">Terdapat <%= lowStockProducts.length %> produk dengan stok di bawah batas minimum. Segera restok melalui menu Supplier.</p>
+            </div>
+        </div>
+        <a href="/finance/suppliers" class="clay-btn clay-rose text-[10px] px-3.5 py-1.5 text-center font-bold font-outfit uppercase shrink-0">Buka Restok</a>
+    </div>
+<% } %>
+
+<!-- Metric Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 relative z-10">
+    <!-- Capital Metric -->
+    <div class="clay-card p-5 flex flex-col justify-between group hover:scale-[1.02] duration-200">
+        <div class="mb-4">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-outfit">Total Modal Pokok</span>
+                <span class="p-2 bg-blue-100 text-blue-600 rounded-xl border border-blue-200 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5" /></svg>
+                </span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 font-outfit">Rp <%= summary.totalCapital.toLocaleString('id-ID') %></h3>
+        </div>
+        <p class="text-[10px] text-slate-400 border-t border-slate-100 pt-2 font-medium">Akumulasi pasokan modal ruko</p>
+    </div>
+
+    <!-- Active Cash Metric -->
+    <div class="clay-card p-5 flex flex-col justify-between group hover:scale-[1.02] duration-200">
+        <div class="mb-4">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-outfit">Modal Berjalan (Kas)</span>
+                <span class="p-2 bg-purple-100 text-purple-600 rounded-xl border border-purple-200 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </span>
+            </div>
+            <h3 class="text-xl font-black text-purple-600 font-outfit">Rp <%= summary.currentCapital.toLocaleString('id-ID') %></h3>
+        </div>
+        <p class="text-[10px] text-slate-400 border-t border-slate-100 pt-2 font-medium">Likuiditas dana kas aktif saat ini</p>
+    </div>
+
+    <!-- Revenue Metric -->
+    <div class="clay-card p-5 flex flex-col justify-between group hover:scale-[1.02] duration-200">
+        <div class="mb-4">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-outfit">Omset Penjualan</span>
+                <span class="p-2 bg-emerald-100 text-emerald-600 rounded-xl border border-emerald-200 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                </span>
+            </div>
+            <h3 class="text-xl font-black text-emerald-600 font-outfit">Rp <%= summary.totalIncome.toLocaleString('id-ID') %></h3>
+        </div>
+        <p class="text-[10px] text-slate-400 border-t border-slate-100 pt-2 font-medium">Total omset pendapatan kotor</p>
+    </div>
+
+    <!-- Net Profit Metric (Premium Headline KPI) -->
+    <div class="clay-card-gold p-5 flex flex-col justify-between group hover:scale-[1.02] duration-200">
+        <div class="mb-4">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-outfit">Laba Bersih Akhir</span>
+                <span class="p-2 bg-gold-badge rounded-xl shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </span>
+            </div>
+            <h3 class="text-xl font-black text-gold font-outfit">Rp <%= summary.netProfit.toLocaleString('id-ID') %></h3>
+        </div>
+        <p class="text-[10px] text-slate-400 border-t border-slate-100 pt-2 font-medium">Laba bersih dikurangi operasional</p>
+    </div>
+</div>
+
+<!-- Forms & Graphs Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-8 items-start relative z-10">
+    
+    <!-- Left Column: Sales Leaderboard -->
+    <div class="lg:col-span-1 flex flex-col gap-6 w-full">
+        <!-- Sales Leaderboard Widget -->
+        <div class="clay-card p-5">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 font-outfit mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+                Leaderboard Sales
+            </h3>
+            
+            <div class="space-y-3">
+                <% 
+                   const sortedSales = [...employees].sort((a, b) => b.commission_earnings - a.commission_earnings).slice(0, 3);
+                   if (sortedSales.length === 0) { 
+                %>
+                    <p class="text-slate-400 italic text-center text-[10px] py-2">Belum ada karyawan terdaftar.</p>
+                <% } else { %>
+                    <% sortedSales.forEach((emp, index) => { %>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl <%= index === 0 ? 'rank-gold-row' : 'bg-slate-50/50 border border-slate-100' %>">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black font-outfit <%= index === 0 ? 'bg-gold-badge' : (index === 1 ? 'bg-slate-200 text-slate-700' : 'bg-orange-100 text-orange-700') %>">
+                                    <%= index + 1 %>
+                                </span>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-[10px] font-outfit leading-tight"><%= emp.name %></p>
+                                    <p class="text-slate-400 text-[9px] font-medium"><%= emp.position %></p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-black text-[10px] text-emerald-600 font-outfit">Rp <%= emp.commission_earnings.toLocaleString('id-ID') %></p>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase tracking-wider">Komisi</p>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabbed Chart Panel: Arus Kas / Pengeluaran / Kategori (White Clay) -->
+    <div class="lg:col-span-3 clay-card p-6 flex flex-col" style="min-height:460px">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+            <div>
+                <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-outfit">Analitik Grafik Keuangan</h3>
+                <div class="flex items-center gap-2 mt-2.5">
+                    <button type="button" class="clay-tab clay-tab-blue clay-tab-active" data-tab="arus" onclick="switchDashboardTab('arus')">Arus Kas</button>
+                    <button type="button" class="clay-tab clay-tab-amber" data-tab="pengeluaran" onclick="switchDashboardTab('pengeluaran')">Pengeluaran</button>
+                    <button type="button" class="clay-tab clay-tab-purple" data-tab="kategori" onclick="switchDashboardTab('kategori')">Kategori</button>
+                    <button type="button" class="clay-tab clay-tab-emerald" data-tab="produk" onclick="switchDashboardTab('produk')">Produk Terlaris</button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-[9px] font-bold text-emerald-600 uppercase tracking-wider">
+                <span id="realtimePulse" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Realtime
+            </div>
+
+            <div id="tradingFilterWrap" class="bg-white border-2 border-slate-100 rounded-xl px-3 py-1 shadow-sm">
+                <select id="timeFilterSelect" onchange="loadFilteredChart()" class="bg-transparent text-slate-600 text-xs font-bold focus:outline-none cursor-pointer">
+                    <option value="daily" <%= typeof currentFilter !== 'undefined' && currentFilter == 'daily' ? 'selected' : '' %>>Filter: Harian</option>
+                    <option value="monthly" <%= typeof currentFilter !== 'undefined' && currentFilter == 'monthly' ? 'selected' : '' %>>Filter: Bulanan</option>
+                    <option value="yearly" <%= typeof currentFilter !== 'undefined' && currentFilter == 'yearly' ? 'selected' : '' %>>Filter: Tahunan</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="relative flex-grow" style="height:360px">
+            <!-- Arus Kas -->
+            <div id="tabPanelArus" class="dash-tab-panel dash-tab-panel-active">
+                <p class="text-slate-400 text-[10px] font-medium mb-2">Perbandingan Omset Penjualan Ritel vs Pengeluaran Biaya Toko.</p>
+                <div class="w-full h-[300px] relative">
+                    <canvas id="tradingFinansialChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Alokasi Pengeluaran -->
+            <div id="tabPanelPengeluaran" class="dash-tab-panel">
+                <p class="text-slate-400 text-[10px] font-medium mb-2">Distribusi biaya operasional berdasarkan kategori.</p>
+                <div class="w-full h-[230px] relative flex items-center justify-center">
+                    <canvas id="expenseCategoryChart"></canvas>
+                </div>
+                <div id="expenseLegend" class="flex flex-wrap gap-2 justify-center pt-3 text-[9px] font-bold text-slate-500">
+                    <!-- Custom Legends populated by JS -->
+                </div>
+            </div>
+
+            <!-- Kontribusi Penjualan per Kategori -->
+            <div id="tabPanelKategori" class="dash-tab-panel">
+                <p class="text-slate-400 text-[10px] font-medium mb-2">Kontribusi penjualan tiap kategori produk.</p>
+                <div class="w-full h-[230px] relative flex items-center justify-center">
+                    <canvas id="categorySalesChart"></canvas>
+                </div>
+                <div id="categorySalesLegend" class="flex flex-wrap gap-2 justify-center pt-3"></div>
+            </div>
+
+            <!-- Produk Terlaris (Detail Penjualan per Barang) -->
+            <div id="tabPanelProduk" class="dash-tab-panel">
+                <p class="text-slate-400 text-[10px] font-medium mb-2">10 barang dengan kontribusi omset penjualan tertinggi.</p>
+                <div class="w-full h-[300px] relative">
+                    <canvas id="productSalesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="selected-branch-data" data-branch="<%= selectedBranch || '' %>" class="hidden"></div>
+
+<script>
+    let tradingChart = null;
+
+    // Redireksi Owner saat mengubah filter Cabang
+    function filterBranch(branchId) {
+        window.location.href = branchId === 'all' ? '/' : `/?branch_id=${branchId}`;
+    }
+
+    // Perpindahan Tab Panel Grafik Dashboard (Arus Kas / Pengeluaran / Kategori)
+    function switchDashboardTab(tab) {
+        const panelIds = { arus: 'tabPanelArus', pengeluaran: 'tabPanelPengeluaran', kategori: 'tabPanelKategori', produk: 'tabPanelProduk' };
+        Object.keys(panelIds).forEach(function (key) {
+            const panel = document.getElementById(panelIds[key]);
+            if (panel) panel.classList.toggle('dash-tab-panel-active', key === tab);
+        });
+        document.querySelectorAll('.clay-tab').forEach(function (btn) {
+            btn.classList.toggle('clay-tab-active', btn.getAttribute('data-tab') === tab);
+        });
+        const filterWrap = document.getElementById('tradingFilterWrap');
+        if (filterWrap) filterWrap.style.display = (tab === 'arus') ? '' : 'none';
+    }
+
+    // Sinkronisasi ID Cabang Asli sesuai Produk Yang Dipilih
+    function syncBranch() {
+        const select = document.getElementById('productPicker');
+        if (select && select.options.length > 0) {
+            const activeOption = select.options[select.selectedIndex];
+            if (activeOption) {
+                const realBranchId = activeOption.getAttribute('data-branch');
+                document.getElementById('dynamicBranchId').value = realBranchId;
+            }
+        }
+    }
+
+    // AJAX Pemanggil Rute untuk Mengubah Struktur Grafik
+    function loadFilteredChart() {
+        const select = document.getElementById('timeFilterSelect');
+        if (!select) return;
+        const selectedFilter = select.value;
+        const selectedBranch = document.getElementById('selected-branch-data').getAttribute('data-branch');
+        
+        fetch(`/finance/dashboard?filter=${selectedFilter}&branch_id=${selectedBranch}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.chartData) {
+                renderChartInstance(data.chartData.labels, data.chartData.income, data.chartData.expense);
+            }
+            if (data && data.expenseBreakdown) {
+                renderDoughnutChartInstance(data.expenseBreakdown);
+            }
+            if (data && data.categoryBreakdown) {
+                renderCategorySalesChart(data.categoryBreakdown);
+            }
+            if (data && data.productBreakdown) {
+                renderProductSalesChart(data.productBreakdown);
+            }
+            pulseRealtimeIndicator();
+        })
+        .catch(err => console.error("Gagal memuat data filter grafik:", err));
+    }
+
+    // Kedipan Indikator Realtime tiap kali data grafik selesai disegarkan
+    function pulseRealtimeIndicator() {
+        const dot = document.getElementById('realtimePulse');
+        if (!dot) return;
+        dot.classList.remove('realtime-pulse');
+        void dot.offsetWidth; // restart animasi CSS
+        dot.classList.add('realtime-pulse');
+    }
+
+    // Canvas Chart.js Dark Mode Customization
+    function renderChartInstance(labels, incomeData, expenseData) {
+        const canvas = document.getElementById('tradingFinansialChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        if (tradingChart !== null) {
+            tradingChart.destroy();
+        }
+
+        // Custom Soft Pastel Gradient Fills (Dark Mode)
+        const incG = ctx.createLinearGradient(0, 0, 0, 250);
+        incG.addColorStop(0, 'rgba(34, 197, 94, 0.25)');
+        incG.addColorStop(1, 'rgba(34, 197, 94, 0.01)');
+        
+        const expG = ctx.createLinearGradient(0, 0, 0, 250);
+        expG.addColorStop(0, 'rgba(244, 63, 94, 0.25)');
+        expG.addColorStop(1, 'rgba(244, 63, 94, 0.01)');
+
+        tradingChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    { 
+                        label: 'Total Omset',
+                        data: incomeData, 
+                        borderColor: '#22c55e', 
+                        borderWidth: 3.5, 
+                        fill: true, 
+                        backgroundColor: incG, 
+                        tension: 0.4, 
+                        pointRadius: 4,
+                        pointBackgroundColor: '#22c55e',
+                        pointBorderColor: '#0f172a',
+                        pointBorderWidth: 2.5,
+                        pointHoverRadius: 6
+                    },
+                    { 
+                        label: 'Total Biaya',
+                        data: expenseData, 
+                        borderColor: '#f43f5e', 
+                        borderWidth: 3.5, 
+                        fill: true, 
+                        backgroundColor: expG, 
+                        tension: 0.4, 
+                        pointRadius: 4,
+                        pointBackgroundColor: '#f43f5e',
+                        pointBorderColor: '#0f172a',
+                        pointBorderWidth: 2.5,
+                        pointHoverRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: '#ffffff',
+                        titleColor: '#64748b',
+                        titleFont: { family: 'Inter', size: 10, weight: 'bold' },
+                        bodyColor: '#1e293b',
+                        bodyFont: { family: 'Inter', size: 11, weight: 'bold' },
+                        borderColor: 'rgba(100, 116, 139, 0.15)',
+                        borderWidth: 1.5,
+                        padding: 12,
+                        cornerRadius: 12,
+                        usePointStyle: true,
+                        callbacks: {
+                            label: function (context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { 
+                        grid: { color: 'rgba(100, 116, 139, 0.08)', drawBorder: false }, 
+                        ticks: { color: '#94a3b8', font: { family: 'Inter', size: 9, weight: 'semibold' } } 
+                    },
+                    y: { 
+                        grid: { color: 'rgba(100, 116, 139, 0.08)', drawBorder: false }, 
+                        ticks: { 
+                            color: '#94a3b8', 
+                            font: { family: 'Inter', size: 9, weight: 'semibold' }, 
+                            callback: v => v >= 1000000 ? (v/1000000)+' Jt' : v 
+                        } 
+                    }
+                }
+            }
+        });
+    }
+
+    let doughnutChart = null;
+
+    function renderDoughnutChartInstance(breakdownData) {
+        const canvas = document.getElementById('expenseCategoryChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        if (doughnutChart !== null) {
+            doughnutChart.destroy();
+        }
+
+        // Fallback data if no expenses recorded
+        let labels = breakdownData.map(d => d.category);
+        let data = breakdownData.map(d => d.total);
+
+        if (labels.length === 0 || data.every(v => v === 0)) {
+            labels = ['Belum Ada Biaya'];
+            data = [1]; // Render a flat single grey sector
+        }
+
+        const backgroundColors = [
+            'rgba(139, 92, 246, 0.7)', // Purple
+            'rgba(244, 63, 94, 0.7)',  // Rose
+            'rgba(245, 158, 11, 0.7)',  // Amber
+            'rgba(14, 165, 233, 0.7)',  // Sky Blue
+            'rgba(16, 185, 129, 0.7)',  // Emerald Green
+            'rgba(148, 163, 184, 0.4)'  // Grey (for fallback)
+        ];
+        
+        const borderColors = [
+            '#8b5cf6',
+            '#f43f5e',
+            '#f59e0b',
+            '#0ea5e9',
+            '#10b981',
+            '#cbd5e1'
+        ];
+
+        doughnutChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: labels[0] === 'Belum Ada Biaya' ? ['#f1f5f9'] : backgroundColors,
+                    borderColor: labels[0] === 'Belum Ada Biaya' ? ['#cbd5e1'] : borderColors,
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#ffffff',
+                        titleColor: '#64748b',
+                        titleFont: { family: 'Inter', size: 10, weight: 'bold' },
+                        bodyColor: '#1e293b',
+                        bodyFont: { family: 'Inter', size: 11, weight: 'bold' },
+                        borderColor: 'rgba(100, 116, 139, 0.15)',
+                        borderWidth: 1.5,
+                        padding: 10,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: function (context) {
+                                if (context.label === 'Belum Ada Biaya') return 'Belum Ada Biaya';
+                                const value = context.parsed;
+                                return ' ' + context.label + ': ' + new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+                            }
+                        }
+                    }
+                },
+                cutout: '72%'
+            }
+        });
+
+        // Generate Custom Legend list dynamically
+        const legendContainer = document.getElementById('expenseLegend');
+        if (legendContainer) {
+            legendContainer.innerHTML = '';
+            if (labels[0] === 'Belum Ada Biaya') {
+                legendContainer.innerHTML = '<span class="text-slate-400 italic font-medium">Belum ada pengeluaran di filter ini</span>';
+            } else {
+                labels.forEach((label, idx) => {
+                    const color = borderColors[idx % borderColors.length];
+                    const val = data[idx];
+                    legendContainer.innerHTML += `
+                        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100 shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${color}"></span>
+                            <span class="text-slate-600 font-semibold">${label} <span class="text-slate-400 font-normal">(Rp ${val.toLocaleString('id-ID')})</span></span>
+                        </div>
+                    `;
+                });
+            }
+        }
+    }
+
+    let categorySalesChart = null;
+
+    function renderCategorySalesChart(categoryData) {
+        const canvas = document.getElementById('categorySalesChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        if (categorySalesChart !== null) {
+            categorySalesChart.destroy();
+        }
+
+        // Fallback data if no sales recorded
+        let labels = categoryData.map(d => d.category);
+        let data = categoryData.map(d => parseFloat(d.total_selling_price));
+
+        if (labels.length === 0 || data.every(v => v === 0)) {
+            labels = ['Belum Ada Penjualan'];
+            data = [1]; // Render a flat single grey sector
+        }
+
+        const backgroundColors = [
+            'rgba(139, 92, 246, 0.7)', // Purple
+            'rgba(244, 63, 94, 0.7)',  // Rose
+            'rgba(245, 158, 11, 0.7)',  // Amber
+            'rgba(14, 165, 233, 0.7)',  // Sky Blue
+            'rgba(16, 185, 129, 0.7)',  // Emerald Green
+            'rgba(148, 163, 184, 0.4)'  // Grey (for fallback)
+        ];
+
+        const borderColors = [
+            '#8b5cf6',
+            '#f43f5e',
+            '#f59e0b',
+            '#0ea5e9',
+            '#10b981',
+            '#cbd5e1'
+        ];
+
+        categorySalesChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: labels[0] === 'Belum Ada Penjualan' ? ['#f1f5f9'] : backgroundColors,
+                    borderColor: labels[0] === 'Belum Ada Penjualan' ? ['#cbd5e1'] : borderColors,
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#ffffff',
+                        titleColor: '#64748b',
+                        titleFont: { family: 'Inter', size: 10, weight: 'bold' },
+                        bodyColor: '#1e293b',
+                        bodyFont: { family: 'Inter', size: 11, weight: 'bold' },
+                        borderColor: 'rgba(100, 116, 139, 0.15)',
+                        borderWidth: 1.5,
+                        padding: 10,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: function (context) {
+                                if (context.label === 'Belum Ada Penjualan') return 'Belum Ada Penjualan';
+                                const value = context.parsed;
+                                return ' ' + context.label + ': ' + new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+                            }
+                        }
+                    }
+                },
+                cutout: '72%'
+            }
+        });
+
+        // Generate Custom Legend list dynamically
+        const legendContainer = document.getElementById('categorySalesLegend');
+        if (legendContainer) {
+            legendContainer.innerHTML = '';
+            if (labels[0] === 'Belum Ada Penjualan') {
+                legendContainer.innerHTML = '<span class="text-slate-400 italic font-medium">Belum ada penjualan di filter ini</span>';
+            } else {
+                labels.forEach((label, idx) => {
+                    const color = borderColors[idx % borderColors.length];
+                    const val = data[idx];
+                    legendContainer.innerHTML += `
+                        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100 shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${color}"></span>
+                            <span class="text-slate-600 font-semibold">${label} <span class="text-slate-400 font-normal">(Rp ${val.toLocaleString('id-ID')})</span></span>
+                        </div>
+                    `;
+                });
+            }
+        }
+    }
+
+    let productSalesChart = null;
+
+    // Plugin ringan untuk menampilkan nilai Rupiah langsung di ujung tiap batang
+    // (mitigasi kontras warna emerald tunggal — label nilai selalu terbaca tanpa hover)
+    const barValueLabelPlugin = {
+        id: 'barValueLabel',
+        afterDatasetsDraw(chart) {
+            if (chart.canvas.id !== 'productSalesChart') return;
+            const { ctx } = chart;
+            const meta = chart.getDatasetMeta(0);
+            if (!meta || meta.data.length === 0 || chart.data.datasets[0].data[0] === undefined) return;
+            ctx.save();
+            ctx.font = '700 10px Inter, sans-serif';
+            ctx.fillStyle = '#15803d';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            meta.data.forEach((bar, index) => {
+                const value = chart.data.datasets[0].data[index];
+                if (value === undefined || value === null) return;
+                const label = ' Rp ' + Number(value).toLocaleString('id-ID');
+                ctx.fillText(label, bar.x + 6, bar.y);
+            });
+            ctx.restore();
+        }
+    };
+
+    function renderProductSalesChart(productData) {
+        const canvas = document.getElementById('productSalesChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        if (productSalesChart !== null) {
+            productSalesChart.destroy();
+        }
+
+        // Urutkan menaik agar produk terlaris tampil paling atas pada horizontal bar chart
+        const sorted = [...productData].sort((a, b) => parseFloat(a.total) - parseFloat(b.total));
+        let labels = sorted.map(d => d.name);
+        let data = sorted.map(d => parseFloat(d.total));
+        let qty = sorted.map(d => d.quantity);
+
+        const isEmpty = labels.length === 0 || data.every(v => v === 0);
+        if (isEmpty) {
+            labels = ['Belum Ada Penjualan'];
+            data = [0];
+            qty = [0];
+        }
+
+        // Sequential — satu hue emerald (job: perbandingan magnitude/ranking), bukan kategorikal
+        productSalesChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Penjualan',
+                    data: data,
+                    backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                    borderColor: '#10b981',
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    barThickness: 16
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { right: 70 } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: !isEmpty,
+                        backgroundColor: '#ffffff',
+                        titleColor: '#64748b',
+                        titleFont: { family: 'Inter', size: 10, weight: 'bold' },
+                        bodyColor: '#1e293b',
+                        bodyFont: { family: 'Inter', size: 11, weight: 'bold' },
+                        borderColor: 'rgba(100, 116, 139, 0.15)',
+                        borderWidth: 1.5,
+                        padding: 10,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: function (context) {
+                                const value = context.parsed.x;
+                                const q = qty[context.dataIndex] || 0;
+                                return [
+                                    'Omset: ' + new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value),
+                                    'Terjual: ' + q + ' unit'
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: false,
+                        grid: { display: false },
+                        max: isEmpty ? 1 : undefined
+                    },
+                    y: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: {
+                            color: '#475569',
+                            font: { family: 'Inter', size: 10, weight: '600' }
+                        }
+                    }
+                }
+            },
+            plugins: [barValueLabelPlugin]
+        });
+    }
+
+    let dashboardRealtimeTimer = null;
+
+    // Auto-refresh seluruh grafik dashboard secara berkala tanpa reload halaman
+    function startRealtimeRefresh() {
+        if (dashboardRealtimeTimer) clearInterval(dashboardRealtimeTimer);
+        dashboardRealtimeTimer = setInterval(loadFilteredChart, 15000);
+    }
+
+    // Trigger Initial Setup on Load
+    document.addEventListener("DOMContentLoaded", function() {
+        syncBranch();
+        loadFilteredChart();
+        startRealtimeRefresh();
+    });
+</script>
+
+<%- include('layouts/footer') %>

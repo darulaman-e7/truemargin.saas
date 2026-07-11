@@ -1,0 +1,650 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="mb-8">
+    <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-amber-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
+            Siaran & Promosi
+        </span>
+    </div>
+    <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Siaran Global Sistem</h2>
+    <p class="text-xs text-slate-400 mt-1.5 font-medium">Kirim pengumuman penting yang tampil langsung di dashboard akun tenant terdaftar sesuai peran mereka.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+    <!-- Left Column: History (2/3 width) -->
+    <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Broadcast List / History -->
+        <div class="clay-card rounded-3xl p-6">
+            <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2.5 mb-5">
+                <span class="w-7 h-7 flex items-center justify-center bg-slate-100 text-slate-600 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" /></svg>
+                </span>
+                Histori Siaran Pengumuman
+                <span class="ml-auto text-[9px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg"><%= broadcasts.length %> siaran</span>
+            </h3>
+
+            <% if (broadcasts.length === 0) { %>
+                <div class="py-14 flex flex-col items-center gap-3 text-slate-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
+                    <p class="text-xs font-bold text-slate-400">Belum ada siaran pengumuman dibuat</p>
+                </div>
+            <% } else { %>
+                <div class="space-y-4">
+                    <% broadcasts.forEach(b => { %>
+                        <div class="p-5 rounded-2xl border <%= b.is_active ? 'bg-slate-50/40 border-slate-200/70 shadow-sm' : 'bg-slate-50/70 border-slate-200/50' %> hover:shadow-md transition-all duration-200">
+                            
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl <%= b.is_active ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400' %> flex items-center justify-center shrink-0">
+                                        <% if (b.icon === 'gift') { %>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 009.5 3H9a2 2 0 00-2 2v1a2 2 0 002 2h3zm0 0H9m13 4v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8m20 0H2m20 0v-2a2 2 0 00-2-2H4a2 2 0 00-2 2v2" /></svg>
+                                        <% } else if (b.icon === 'bell') { %>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                                        <% } else if (b.icon === 'sparkles') { %>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                                        <% } else if (b.icon === 'info') { %>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                        <% } else { %>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
+                                        <% } %>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-slate-800 font-outfit text-sm leading-none"><%= b.title %></h4>
+                                        <p class="text-[9px] text-slate-400 font-medium mt-1">Dibuat: <%= new Date(b.created_at).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) %></p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 inline-block px-2.5 py-1 rounded-xl text-[8.5px] font-black uppercase tracking-wider font-outfit <%= b.is_active ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-400 border border-slate-200' %>">
+                                    <%= b.is_active ? '● LIVE' : '○ NONAKTIF' %>
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-slate-600 bg-white p-3.5 rounded-xl border border-slate-100/80 leading-relaxed mb-3 font-medium">
+                                <%= b.message %>
+                            </div>
+
+                            <!-- Meta details of the broadcast -->
+                            <div class="flex flex-wrap gap-2 mb-4 text-[9px] font-bold text-slate-500">
+                                <span class="px-2.5 py-1 bg-white border border-slate-200/60 text-slate-600 rounded-lg flex items-center gap-1 shadow-sm">
+                                    Target: <span class="text-slate-800 font-extrabold uppercase"><%= b.target_roles || 'owner,manager' %></span>
+                                </span>
+                                <span class="px-2.5 py-1 bg-white border border-slate-200/60 text-slate-600 rounded-lg flex items-center gap-1 shadow-sm">
+                                    Tema: <span class="text-slate-800 font-extrabold uppercase"><%= b.theme_preset %></span>
+                                    <% if (b.theme_preset === 'custom') { %>
+                                        <span class="inline-block w-2.5 h-2.5 rounded border border-slate-300" style="background-color: <%= b.bg_color %>"></span>
+                                    <% } %>
+                                </span>
+                                <span class="px-2.5 py-1 bg-white border border-slate-200/60 text-slate-600 rounded-lg flex items-center gap-1 shadow-sm">
+                                    Ikon: <span class="text-slate-800 font-extrabold uppercase"><%= b.icon || 'megaphone' %></span>
+                                </span>
+                                <% if (b.cta_text) { %>
+                                    <span class="px-2.5 py-1 bg-amber-50/50 text-amber-700 border border-amber-100 rounded-lg flex items-center gap-1 shadow-sm">
+                                        CTA: <span class="font-extrabold"><%= b.cta_text %></span> (<%= b.cta_copy_text ? 'Salin: ' + b.cta_copy_text : 'Tautan: ' + b.cta_url %>)
+                                    </span>
+                                <% } %>
+                            </div>
+
+                            <div class="flex justify-end gap-2">
+                                <button type="button" 
+                                        data-broadcast='<%= JSON.stringify(b).replace(/'/g, "&#39;") %>'
+                                        onclick="previewBroadcast(this)"
+                                        class="cursor-pointer font-bold px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300/40 shadow-sm transition-all text-[9px] uppercase font-outfit tracking-wider flex items-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    Pratinjau
+                                </button>
+                                
+                                <form action="/super-admin/broadcasts/toggle" method="POST" class="inline">
+                                    <input type="hidden" name="id" value="<%= b.id %>">
+                                    <input type="hidden" name="is_active" value="<%= b.is_active ? 0 : 1 %>">
+                                    <button type="submit" class="cursor-pointer font-bold px-4 py-1.5 rounded-xl transition-all text-[9px] uppercase font-outfit tracking-wider <%= b.is_active ? 'bg-slate-200 hover:bg-slate-300 text-slate-600 border border-slate-300/80 shadow-sm' : 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm' %>">
+                                        <%= b.is_active ? 'Nonaktifkan' : 'Aktifkan Siaran' %>
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Right Column: Form & Live Preview (1/3 width sidebar) -->
+    <div class="lg:col-span-1 space-y-6">
+        
+        <!-- Live Preview Banner Card -->
+        <div class="clay-card rounded-3xl p-5">
+            <h3 class="text-[11px] font-black text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2 mb-3">
+                <span class="w-6 h-6 flex items-center justify-center bg-sky-100 text-sky-600 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                </span>
+                Pratinjau Live Banner
+            </h3>
+            
+            <div class="bg-slate-50/50 rounded-2xl p-3 border border-slate-100 shadow-inner">
+                <div id="previewBanner" class="relative overflow-hidden rounded-xl border p-3 flex flex-col items-start gap-2.5 transition-all duration-300">
+                    <div class="absolute inset-0" id="previewBgGradient"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-white/60 to-transparent backdrop-blur-sm" id="previewGlass"></div>
+                    
+                    <div class="relative flex items-start gap-2.5 flex-1 min-w-0 w-full">
+                        <div id="previewIconWrapper" class="shrink-0 w-7.5 h-7.5 flex items-center justify-center rounded-lg border shadow-sm transition-all duration-300">
+                            <!-- Live icon -->
+                        </div>
+                        <div class="flex-1 min-w-0 pr-3">
+                            <div class="flex items-center gap-1.5 mb-0.5">
+                                <span id="previewTag" class="inline-block text-[6px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border font-outfit transition-all duration-300"></span>
+                                <span class="relative flex h-1.5 w-1.5">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75" id="previewPingDot"></span>
+                                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-slate-500" id="previewSolidDot"></span>
+                                </span>
+                            </div>
+                            <h4 id="previewTitle" class="font-extrabold font-outfit text-[11px] leading-snug"></h4>
+                            <p id="previewMsg" class="text-[9.5px] mt-0.5 leading-relaxed font-medium transition-all duration-300"></p>
+                        </div>
+                    </div>
+                    
+                    <button id="previewCtaBtn" type="button" class="relative shrink-0 px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-wider font-outfit shadow-sm hover:shadow transition-all duration-200 hidden self-start">
+                        Aksi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Broadcast Form -->
+        <div class="clay-card rounded-3xl p-5">
+            <h3 class="text-[11px] font-black text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2 mb-4">
+                <span class="w-6 h-6 flex items-center justify-center bg-amber-100 text-amber-600 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                </span>
+                Buat Siaran Baru
+            </h3>
+            
+            <form action="/super-admin/broadcasts/add" method="POST" class="space-y-4.5 text-[11px]">
+                
+                <!-- Target Account (Penerima) -->
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[8px]">Target Akun (Penerima)</label>
+                    <div class="flex flex-wrap items-center gap-3.5 mt-1 bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                        <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                            <input type="checkbox" name="target_roles" value="owner" checked class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                            Owner
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                            <input type="checkbox" name="target_roles" value="manager" checked class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                            Manager
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                            <input type="checkbox" name="target_roles" value="employee" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                            Employee
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Kategori Tag & Judul Pengumuman -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-1">
+                        <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[8px]">Tag Kategori</label>
+                        <input type="text" name="category" placeholder="Contoh: Info, Event" class="w-full p-2.5 rounded-xl clay-input text-[11px]">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[8px]">Judul Pengumuman</label>
+                        <input type="text" name="title" required placeholder="Contoh: Kode Promo Akhir Tahun" class="w-full p-2.5 rounded-xl clay-input text-[11px]">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[8px]">Isi Pesan Siaran</label>
+                    <textarea name="message" required rows="3" placeholder="Tulis pesan pengumuman..." class="w-full p-2.5 rounded-xl clay-input resize-none text-[11px]"></textarea>
+                </div>
+
+                <!-- Icon Selection (Horizontal Circle Swatches) -->
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[8px]">Ikon Pengumuman</label>
+                    <div class="flex items-center gap-2 mt-1">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="icon" value="megaphone" checked class="hidden peer">
+                            <div class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 peer-checked:bg-amber-100 peer-checked:text-amber-600 peer-checked:border-amber-400 transition-colors shadow-sm" title="Speaker">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="icon" value="gift" class="hidden peer">
+                            <div class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 peer-checked:bg-amber-100 peer-checked:text-amber-600 peer-checked:border-amber-400 transition-colors shadow-sm" title="Gift/Voucher">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 009.5 3H9a2 2 0 00-2 2v1a2 2 0 002 2h3zm0 0H9m13 4v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8m20 0H2m20 0v-2a2 2 0 00-2-2H4a2 2 0 00-2 2v2" /></svg>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="icon" value="bell" class="hidden peer">
+                            <div class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 peer-checked:bg-amber-100 peer-checked:text-amber-600 peer-checked:border-amber-400 transition-colors shadow-sm" title="Notification">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="icon" value="sparkles" class="hidden peer">
+                            <div class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 peer-checked:bg-amber-100 peer-checked:text-amber-600 peer-checked:border-amber-400 transition-colors shadow-sm" title="Sparkles">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="icon" value="info" class="hidden peer">
+                            <div class="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 peer-checked:bg-amber-100 peer-checked:text-amber-600 peer-checked:border-amber-400 transition-colors shadow-sm" title="Information">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Theme Preset & Custom Colors -->
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[8px]">Tema Tampilan</label>
+                    <select name="theme_preset" id="themePreset" onchange="toggleThemeFields()" class="w-full p-2.5 rounded-xl clay-input text-[11px] bg-white">
+                        <option value="amber">Amber/Gold (Promo)</option>
+                        <option value="emerald">Emerald/Green (Event)</option>
+                        <option value="blue">Blue/Sky (Informasi)</option>
+                        <option value="red">Red/Rose (Alert)</option>
+                        <option value="purple">Purple/Fuchsia (Fitur Baru)</option>
+                        <option value="custom">Tema Kustom (Warna Sendiri)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Color Palette - Super Compact & Neat -->
+                <div id="customThemeFields" class="hidden border border-slate-200 p-3 rounded-2xl bg-slate-50/50 space-y-2 transition-all duration-300">
+                    <!-- Row 1: Clickable Swatches (Pill layout) -->
+                    <div class="flex items-center gap-1.5 pb-2 border-b border-slate-200/50">
+                        <span class="text-[7.5px] font-black text-slate-400 uppercase tracking-wider shrink-0">Palet Preset:</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="applyCustomPalette('#0f172a', '#e2e8f0', '#334155')" title="Royal Obsidian" class="w-5 h-5 rounded-full border border-slate-300 cursor-pointer hover:scale-110 transition-transform shadow-sm" style="background: linear-gradient(135deg, #0f172a 50%, #e2e8f0 50%);"></button>
+                            <button type="button" onclick="applyCustomPalette('#1e1b4b', '#c084fc', '#312e81')" title="Midnight Purple" class="w-5 h-5 rounded-full border border-slate-300 cursor-pointer hover:scale-110 transition-transform shadow-sm" style="background: linear-gradient(135deg, #1e1b4b 50%, #c084fc 50%);"></button>
+                            <button type="button" onclick="applyCustomPalette('#f8fafc', '#0f172a', '#e2e8f0')" title="Minimalist White" class="w-5 h-5 rounded-full border border-slate-300 cursor-pointer hover:scale-110 transition-transform shadow-sm" style="background: linear-gradient(135deg, #f8fafc 50%, #0f172a 50%);"></button>
+                            <button type="button" onclick="applyCustomPalette('#fff1f2', '#e11d48', '#fecdd3')" title="Rose Velvet" class="w-5 h-5 rounded-full border border-slate-300 cursor-pointer hover:scale-110 transition-transform shadow-sm" style="background: linear-gradient(135deg, #fff1f2 50%, #e11d48 50%);"></button>
+                            <button type="button" onclick="applyCustomPalette('#f0fdf4', '#16a34a', '#bbf7d0')" title="Emerald Mint" class="w-5 h-5 rounded-full border border-slate-300 cursor-pointer hover:scale-110 transition-transform shadow-sm" style="background: linear-gradient(135deg, #f0fdf4 50%, #16a34a 50%);"></button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Latar, Teks, Garis rows with hex inputs -->
+                    <div class="space-y-1.5 pt-1">
+                        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-[8px] font-black text-slate-500 uppercase tracking-wide">Latar (Bg)</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="color" name="bg_color" value="#f8fafc" class="w-5 h-5 rounded-md cursor-pointer border-0 p-0 shadow-sm">
+                                <input type="text" id="bg_colorText" value="#f8fafc" class="w-14 p-0.5 text-center font-mono text-[9px] border border-slate-200 rounded-md text-slate-600 bg-slate-50 tracking-tight">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-[8px] font-black text-slate-500 uppercase tracking-wide">Teks & Ikon</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="color" name="text_color" value="#1e293b" class="w-5 h-5 rounded-md cursor-pointer border-0 p-0 shadow-sm">
+                                <input type="text" id="text_colorText" value="#1e293b" class="w-14 p-0.5 text-center font-mono text-[9px] border border-slate-200 rounded-md text-slate-600 bg-slate-50 tracking-tight">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-[8px] font-black text-slate-500 uppercase tracking-wide">Garis (Border)</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="color" name="border_color" value="#e2e8f0" class="w-5 h-5 rounded-md cursor-pointer border-0 p-0 shadow-sm">
+                                <input type="text" id="border_colorText" value="#e2e8f0" class="w-14 p-0.5 text-center font-mono text-[9px] border border-slate-200 rounded-md text-slate-600 bg-slate-50 tracking-tight">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Action Button Configuration -->
+                <div class="border-t border-slate-100/80 pt-3">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 uppercase tracking-wider text-[8px]">
+                        <input type="checkbox" id="enableCTA" onchange="toggleCTAFields()" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                        Aktifkan Tombol CTA (Aksi)
+                    </label>
+                    
+                    <div id="ctaFields" class="hidden space-y-3 mt-2.5 bg-slate-50/50 p-3 rounded-2xl border border-slate-100">
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[7.5px]">Teks Tombol</label>
+                            <input type="text" name="cta_text" id="ctaTextVal" placeholder="Contoh: Klaim Kode Promo" class="w-full p-2.5 rounded-xl clay-input text-[11px]">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-slate-500 font-bold mb-1 uppercase tracking-wider text-[7.5px]">Jenis Aksi</label>
+                            <div class="flex items-center gap-3.5 mt-1">
+                                <label class="flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                                    <input type="radio" name="cta_action_type" id="ctaTypeLink" value="link" checked onchange="toggleCTATypeFields()" class="border-slate-300 text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                                    Link URL
+                                </label>
+                                <label class="flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                                    <input type="radio" name="cta_action_type" id="ctaTypeCopy" value="copy" onchange="toggleCTATypeFields()" class="border-slate-300 text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
+                                    Salin Kode
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="ctaLinkField">
+                            <label class="block text-slate-500 font-bold mb-1.5 uppercase tracking-wider text-[7.5px]">URL Tujuan</label>
+                            <input type="text" name="cta_url" id="ctaUrlVal" placeholder="Contoh: /billing atau https://..." class="w-full p-2.5 rounded-xl clay-input text-[11px]">
+                        </div>
+                        
+                        <div id="ctaCopyField" class="hidden">
+                            <label class="block text-slate-500 font-bold mb-1.5 uppercase tracking-wider text-[7.5px]">Kode Promo</label>
+                            <input type="text" name="cta_copy_text" id="ctaCopyTextVal" placeholder="Contoh: PROMOERP2026" class="w-full p-2.5 rounded-xl clay-input text-[11px]">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="cursor-pointer w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-black rounded-2xl transition-all font-outfit uppercase tracking-wider text-[9px] shadow-sm hover:shadow">
+                    Kirim & Aktifkan Siaran
+                </button>
+            </form>
+        </div>
+
+        <!-- Quick tips / Guidelines -->
+        <div class="clay-card rounded-3xl p-4.5 bg-gradient-to-br from-amber-500/5 via-orange-500/5 to-amber-500/5 border border-amber-100/40">
+            <h4 class="text-[10px] font-black text-amber-700 uppercase tracking-wider font-outfit mb-2 flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.364l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                Panduan Cepat
+            </h4>
+            <ul class="text-[9px] text-slate-500 space-y-1.5 leading-relaxed font-semibold">
+                <li class="flex items-start gap-1">
+                    <span class="text-amber-500 font-bold">•</span>
+                    <span>Kosongkan tombol CTA untuk menampilkan memo teks biasa.</span>
+                </li>
+                <li class="flex items-start gap-1">
+                    <span class="text-amber-500 font-bold">•</span>
+                    <span>Sistem menampilkan 1 siaran teraktif paling baru yang cocok dengan peran akun pengguna.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function applyCustomPalette(bg, text, border) {
+        document.querySelector('input[name="bg_color"]').value = bg;
+        document.getElementById('bg_colorText').value = bg;
+        document.querySelector('input[name="text_color"]').value = text;
+        document.getElementById('text_colorText').value = text;
+        document.querySelector('input[name="border_color"]').value = border;
+        document.getElementById('border_colorText').value = border;
+        updatePreview();
+    }
+
+    function toggleThemeFields() {
+        const theme = document.getElementById('themePreset').value;
+        const fields = document.getElementById('customThemeFields');
+        if (theme === 'custom') {
+            fields.classList.remove('hidden');
+        } else {
+            fields.classList.add('hidden');
+        }
+        updatePreview();
+    }
+
+    function toggleCTAFields() {
+        const enabled = document.getElementById('enableCTA').checked;
+        const fields = document.getElementById('ctaFields');
+        if (enabled) {
+            fields.classList.remove('hidden');
+        } else {
+            fields.classList.add('hidden');
+        }
+        updateCTARequiredAttributes();
+        updatePreview();
+    }
+
+    function toggleCTATypeFields() {
+        const isCopy = document.getElementById('ctaTypeCopy').checked;
+        const linkField = document.getElementById('ctaLinkField');
+        const copyField = document.getElementById('ctaCopyField');
+        
+        if (isCopy) {
+            linkField.classList.add('hidden');
+            copyField.classList.remove('hidden');
+        } else {
+            linkField.classList.remove('hidden');
+            copyField.classList.add('hidden');
+        }
+        updateCTARequiredAttributes();
+        updatePreview();
+    }
+
+    function updateCTARequiredAttributes() {
+        const enabled = document.getElementById('enableCTA').checked;
+        const isCopy = document.getElementById('ctaTypeCopy').checked;
+        const ctaUrlVal = document.getElementById('ctaUrlVal');
+        const ctaCopyTextVal = document.getElementById('ctaCopyTextVal');
+        const ctaTextVal = document.getElementById('ctaTextVal');
+
+        if (enabled) {
+            ctaTextVal.setAttribute('required', 'required');
+            if (isCopy) {
+                ctaCopyTextVal.setAttribute('required', 'required');
+                ctaUrlVal.removeAttribute('required');
+            } else {
+                ctaUrlVal.setAttribute('required', 'required');
+                ctaCopyTextVal.removeAttribute('required');
+            }
+        } else {
+            ctaTextVal.removeAttribute('required');
+            ctaUrlVal.removeAttribute('required');
+            ctaCopyTextVal.removeAttribute('required');
+        }
+    }
+
+    // Sync color pickers and text inputs
+    document.querySelectorAll('#customThemeFields input[type="color"]').forEach(picker => {
+        const textInput = document.getElementById(picker.name + 'Text');
+        if (textInput) {
+            picker.addEventListener('input', () => {
+                textInput.value = picker.value;
+                updatePreview();
+            });
+            textInput.addEventListener('input', () => {
+                if (/^#[0-9A-F]{6}$/i.test(textInput.value)) {
+                    picker.value = textInput.value;
+                    updatePreview();
+                }
+            });
+        }
+    });
+
+    // Update Live Preview
+    function updatePreview() {
+        const category = document.querySelector('input[name="category"]').value.trim();
+        const title = document.querySelector('input[name="title"]').value || 'Judul Pengumuman';
+        const message = document.querySelector('textarea[name="message"]').value || 'Tulis pesan pengumuman di sini...';
+        const theme = document.getElementById('themePreset').value;
+        const iconInput = document.querySelector('input[name="icon"]:checked');
+        const icon = iconInput ? iconInput.value : 'megaphone';
+        
+        const bg_color = document.querySelector('input[name="bg_color"]').value;
+        const text_color = document.querySelector('input[name="text_color"]').value;
+        const border_color = document.querySelector('input[name="border_color"]').value;
+        
+        const ctaEnabled = document.getElementById('enableCTA').checked;
+        const cta_text = ctaEnabled ? document.getElementById('ctaTextVal').value : null;
+        const isCopy = document.getElementById('ctaTypeCopy').checked;
+        const cta_url = (ctaEnabled && !isCopy) ? document.getElementById('ctaUrlVal').value : null;
+        const cta_copy_text = (ctaEnabled && isCopy) ? document.getElementById('ctaCopyTextVal').value : null;
+
+        updatePreviewWithValues(title, message, category, theme, icon, bg_color, text_color, border_color, cta_text, cta_url, cta_copy_text);
+    }
+
+    function updatePreviewWithValues(title, message, category, theme, icon, bg_color, text_color, border_color, cta_text, cta_url, cta_copy_text) {
+        const previewBanner = document.getElementById('previewBanner');
+        const previewBgGradient = document.getElementById('previewBgGradient');
+        const previewGlass = document.getElementById('previewGlass');
+        const previewIconWrapper = document.getElementById('previewIconWrapper');
+        const previewTag = document.getElementById('previewTag');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewMsg = document.getElementById('previewMsg');
+        const previewCtaBtn = document.getElementById('previewCtaBtn');
+        const previewPingDot = document.getElementById('previewPingDot');
+        const previewSolidDot = document.getElementById('previewSolidDot');
+        
+        // Reset dynamic styles & classes
+        previewBanner.style = '';
+        previewBgGradient.style = '';
+        previewBgGradient.className = 'absolute inset-0 transition-all duration-300';
+        previewGlass.className = 'absolute inset-0 bg-gradient-to-b from-white/60 to-transparent backdrop-blur-sm transition-all duration-300';
+        previewIconWrapper.className = 'shrink-0 w-7.5 h-7.5 flex items-center justify-center rounded-lg border shadow-sm transition-all duration-300';
+        previewIconWrapper.style = '';
+        previewTag.className = 'inline-block text-[6px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border font-outfit transition-all duration-300';
+        previewTag.style = '';
+        previewTitle.style = '';
+        previewMsg.style = '';
+        previewPingDot.className = 'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75';
+        previewPingDot.style = '';
+        previewSolidDot.className = 'relative inline-flex rounded-full h-1.5 w-1.5';
+        previewSolidDot.style = '';
+        
+        // 1. Icon Selection
+        let iconSvg = '';
+        if (icon === 'gift') {
+            iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 009.5 3H9a2 2 0 00-2 2v1a2 2 0 002 2h3zm0 0H9m13 4v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8m20 0H2m20 0v-2a2 2 0 00-2-2H4a2 2 0 00-2 2v2" /></svg>`;
+        } else if (icon === 'bell') {
+            iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>`;
+        } else if (icon === 'sparkles') {
+            iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>`;
+        } else if (icon === 'info') {
+            iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        } else { // megaphone
+            iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>`;
+        }
+        previewIconWrapper.innerHTML = iconSvg;
+        
+        // 2. Themes Selection
+        if (theme === 'amber') {
+            previewBgGradient.className += ' bg-gradient-to-r from-amber-500/10 via-orange-400/8 to-amber-500/10';
+            previewBanner.className = previewBanner.className.replace(/border-[^\s]+/g, '') + ' border border-amber-200/60 shadow-amber-100/50';
+            previewIconWrapper.className += ' bg-gradient-to-br from-amber-100 to-orange-100 text-amber-600 border-amber-200/60';
+            previewTag.className += ' text-amber-600 bg-amber-100 border-amber-200/60';
+            previewTag.innerText = 'Promosi & Klaim';
+            previewTitle.style.color = '#1e293b';
+            previewMsg.style.color = '#475569';
+            previewPingDot.className += ' bg-amber-400';
+            previewSolidDot.className += ' bg-amber-500';
+        } else if (theme === 'emerald') {
+            previewBgGradient.className += ' bg-gradient-to-r from-emerald-500/10 via-teal-400/8 to-emerald-500/10';
+            previewBanner.className = previewBanner.className.replace(/border-[^\s]+/g, '') + ' border border-emerald-200/60 shadow-emerald-100/50';
+            previewIconWrapper.className += ' bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-600 border-emerald-200/60';
+            previewTag.className += ' text-emerald-600 bg-emerald-100 border-emerald-200/60';
+            previewTag.innerText = 'Hadiah & Event';
+            previewTitle.style.color = '#1e293b';
+            previewMsg.style.color = '#475569';
+            previewPingDot.className += ' bg-emerald-400';
+            previewSolidDot.className += ' bg-emerald-500';
+        } else if (theme === 'blue') {
+            previewBgGradient.className += ' bg-gradient-to-r from-blue-500/10 via-sky-400/8 to-blue-500/10';
+            previewBanner.className = previewBanner.className.replace(/border-[^\s]+/g, '') + ' border border-blue-200/60 shadow-blue-100/50';
+            previewIconWrapper.className += ' bg-gradient-to-br from-blue-100 to-sky-100 text-blue-600 border-blue-200/60';
+            previewTag.className += ' text-blue-600 bg-blue-100 border-blue-200/60';
+            previewTag.innerText = 'Informasi';
+            previewTitle.style.color = '#1e293b';
+            previewMsg.style.color = '#475569';
+            previewPingDot.className += ' bg-blue-400';
+            previewSolidDot.className += ' bg-blue-500';
+        } else if (theme === 'red') {
+            previewBgGradient.className += ' bg-gradient-to-r from-red-500/10 via-rose-400/8 to-red-500/10';
+            previewBanner.className = previewBanner.className.replace(/border-[^\s]+/g, '') + ' border border-red-200/60 shadow-red-100/50';
+            previewIconWrapper.className += ' bg-gradient-to-br from-red-100 to-rose-100 text-red-600 border-red-200/60';
+            previewTag.className += ' text-red-600 bg-red-100 border-red-200/60';
+            previewTag.innerText = 'Penting';
+            previewTitle.style.color = '#1e293b';
+            previewMsg.style.color = '#475569';
+            previewPingDot.className += ' bg-red-400';
+            previewSolidDot.className += ' bg-red-500';
+        } else if (theme === 'purple') {
+            previewBgGradient.className += ' bg-gradient-to-r from-purple-500/10 via-fuchsia-400/8 to-purple-500/10';
+            previewBanner.className = previewBanner.className.replace(/border-[^\s]+/g, '') + ' border border-purple-200/60 shadow-purple-100/50';
+            previewIconWrapper.className += ' bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-600 border-purple-200/60';
+            previewTag.className += ' text-purple-600 bg-purple-100 border-purple-200/60';
+            previewTag.innerText = 'Fitur Baru';
+            previewTitle.style.color = '#1e293b';
+            previewMsg.style.color = '#475569';
+            previewPingDot.className += ' bg-purple-400';
+            previewSolidDot.className += ' bg-emerald-500';
+        } else if (theme === 'custom') {
+            previewGlass.className = 'absolute inset-0 hidden';
+            previewBanner.style.backgroundColor = bg_color;
+            previewBanner.style.borderColor = border_color;
+            previewIconWrapper.style.backgroundColor = text_color + '15';
+            previewIconWrapper.style.borderColor = text_color + '30';
+            previewIconWrapper.style.color = text_color;
+            previewTag.style.backgroundColor = text_color + '15';
+            previewTag.style.borderColor = text_color + '30';
+            previewTag.style.color = text_color;
+            previewTag.innerText = 'Pengumuman';
+            
+            previewTitle.style.color = text_color;
+            previewMsg.style.color = text_color;
+            previewMsg.style.opacity = 0.85;
+            
+            previewPingDot.style.backgroundColor = text_color;
+            previewSolidDot.style.backgroundColor = text_color;
+        }
+        
+        if (category) {
+            previewTag.innerText = category;
+        }
+
+        // Populate text content
+        previewTitle.innerText = title;
+        previewMsg.innerText = message;
+        
+        // 3. CTA Button
+        if (cta_text && (cta_url || cta_copy_text)) {
+            previewCtaBtn.classList.remove('hidden');
+            previewCtaBtn.innerText = cta_text;
+            previewCtaBtn.style = '';
+            previewCtaBtn.className = 'relative shrink-0 px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-wider font-outfit shadow-sm transition-all duration-200 self-start';
+            
+            if (theme === 'amber') {
+                previewCtaBtn.className += ' bg-amber-500 text-white';
+            } else if (theme === 'emerald') {
+                previewCtaBtn.className += ' bg-emerald-500 text-white';
+            } else if (theme === 'blue') {
+                previewCtaBtn.className += ' bg-blue-500 text-white';
+            } else if (theme === 'red') {
+                previewCtaBtn.className += ' bg-red-500 text-white';
+            } else if (theme === 'purple') {
+                previewCtaBtn.className += ' bg-purple-500 text-white';
+            } else if (theme === 'custom') {
+                previewCtaBtn.style.backgroundColor = text_color;
+                previewCtaBtn.style.color = bg_color;
+            }
+        } else {
+            previewCtaBtn.classList.add('hidden');
+        }
+    }
+
+    function previewBroadcast(btn) {
+        const data = JSON.parse(btn.getAttribute('data-broadcast'));
+        updatePreviewWithValues(
+            data.title,
+            data.message,
+            data.category || '',
+            data.theme_preset,
+            data.icon,
+            data.bg_color,
+            data.text_color,
+            data.border_color,
+            data.cta_text,
+            data.cta_url,
+            data.cta_copy_text
+        );
+    }
+
+    // Attach listeners to input fields
+    document.querySelector('input[name="category"]').addEventListener('input', updatePreview);
+    document.querySelector('input[name="title"]').addEventListener('input', updatePreview);
+    document.querySelector('textarea[name="message"]').addEventListener('input', updatePreview);
+    document.querySelectorAll('input[name="icon"]').forEach(r => r.addEventListener('change', updatePreview));
+    document.getElementById('ctaTextVal').addEventListener('input', updatePreview);
+    
+    // Initialize preview state on page load
+    toggleThemeFields();
+    toggleCTAFields();
+    toggleCTATypeFields();
+    updatePreview();
+</script>
+
+<%- include('../layouts/footer') %>

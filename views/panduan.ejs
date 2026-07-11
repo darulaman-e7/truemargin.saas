@@ -1,0 +1,74 @@
+<%- include('layouts/header') %>
+
+<div class="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div class="clay-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-black text-slate-800 font-outfit">Panduan Penggunaan</h1>
+            <p class="text-xs text-slate-500 mt-1">Penjelasan menu, fungsi tombol, dan batasan akses untuk role Anda: <span class="font-bold text-slate-700"><%= user.role %></span>.</p>
+        </div>
+        <button id="startTourBtn" type="button" class="clay-btn clay-blue text-xs uppercase tracking-wider whitespace-nowrap">
+            Lihat Tutorial Lagi
+        </button>
+    </div>
+
+    <% sections.forEach(function (section) { %>
+        <details class="clay-card p-6" <%= section.key === user.role ? 'open' : '' %>>
+            <summary class="cursor-pointer font-black text-sm text-slate-800 font-outfit list-none flex items-center justify-between">
+                <span><%= section.roleLabel %></span>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Klik untuk buka/tutup</span>
+            </summary>
+
+            <div class="mt-4 space-y-4">
+                <% section.menuItems.forEach(function (item) { %>
+                    <div class="border-t border-slate-100 pt-4">
+                        <p class="text-sm font-bold text-slate-700"><%= item.label %> <span class="text-[11px] font-mono text-slate-400">(<%= item.route %>)</span></p>
+                        <p class="text-xs text-slate-500 mt-1"><%= item.fullDesc %></p>
+                        <% if (item.functions.length > 0) { %>
+                            <ul class="mt-2 text-xs text-slate-600 list-disc list-inside space-y-0.5">
+                                <% item.functions.forEach(function (fn) { %>
+                                    <li><%= fn %></li>
+                                <% }); %>
+                            </ul>
+                        <% } %>
+                        <% if (item.constraints.length > 0) { %>
+                            <ul class="mt-2 text-xs text-rose-500 list-disc list-inside space-y-0.5">
+                                <% item.constraints.forEach(function (c) { %>
+                                    <li><%= c %></li>
+                                <% }); %>
+                            </ul>
+                        <% } %>
+                    </div>
+                <% }); %>
+
+                <% if (section.globalConstraints.length > 0) { %>
+                    <div class="border-t border-slate-100 pt-4">
+                        <p class="text-[11px] font-black uppercase tracking-widest text-slate-400">Batasan Umum</p>
+                        <ul class="mt-2 text-xs text-rose-500 list-disc list-inside space-y-0.5">
+                            <% section.globalConstraints.forEach(function (c) { %>
+                                <li><%= c %></li>
+                            <% }); %>
+                        </ul>
+                    </div>
+                <% } %>
+            </div>
+        </details>
+    <% }); %>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('startTourBtn');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                if (typeof startGuideTour === 'function') {
+                    startGuideTour(
+                        <%- JSON.stringify(user.role) %>,
+                        <%- JSON.stringify(typeof roleMenuItems !== 'undefined' ? roleMenuItems : []) %>
+                    );
+                }
+            });
+        }
+    });
+</script>
+
+<%- include('layouts/footer') %>

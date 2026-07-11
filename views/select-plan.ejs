@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Paket Langganan -- TrueMargin</title>
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@450;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Impor Midtrans Snap.js Secara Dinamis (Sandbox / Production) -->
+    <script type="text/javascript" src="<%= MIDTRANS_JS_URL %>" data-client-key="<%= MIDTRANS_CLIENT_KEY %>"></script>
+    
+    <!-- Mengimpor Desain Claymorphism Terpadu -->
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <style>
+        body {
+            background-color: #f1f5f9 !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+        .clay-card.plan-card-selected {
+            border: 3px solid #0284c7 !important;
+            box-shadow: 
+                inset 2px 2px 4px rgba(255, 255, 255, 0.9),
+                inset -2px -2px 4px rgba(0, 0, 0, 0.02),
+                0 12px 32px rgba(14, 165, 233, 0.12),
+                0 20px 48px rgba(14, 165, 233, 0.18) !important;
+            transform: translateY(-4px) !important;
+        }
+        .duration-btn-selected {
+            background: #e0f2fe !important;
+            border-color: #0284c7 !important;
+            color: #0369a1 !important;
+            font-weight: 800 !important;
+            box-shadow: 
+                inset 2px 2px 4px rgba(255, 255, 255, 0.8),
+                0 4px 12px rgba(14, 165, 233, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 relative overflow-x-hidden">
+    
+    <!-- CSRF Token Carrier -->
+    <input type="hidden" id="csrfToken" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+    <!-- Navigation Header -->
+    <header class="w-full max-w-6xl mx-auto flex items-center justify-between py-6 relative z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white border border-slate-200 rounded-2xl flex items-center justify-center font-extrabold text-white text-base shadow-sm">
+                <img src="/logoweb.png" alt="Logo" style="width:28px;height:28px;object-fit:contain;">
+            </div>
+            <h1 class="text-lg font-black font-outfit tracking-tight text-slate-800">TrueMargin<span class="text-sky-500">Pro</span></h1>
+        </div>
+        <a href="/auth/logout" class="text-xs font-bold text-slate-500 hover:text-slate-700 transition bg-white border border-slate-200 px-5 py-2.5 rounded-2xl shadow-sm hover:shadow">Keluar</a>
+    </header>
+
+    <!-- Main Content Container -->
+    <%
+        const weights = { trial: 1, basic: 2, pro: 3, enterprise: 4 };
+        const isActive = company.sub_status === 'active' && company.sub_expires_at && (new Date(company.sub_expires_at) > new Date());
+        const currentWeight = isActive ? (weights[company.plan_tier] || 1) : 1;
+        const initialPlan = currentWeight > 2 ? (currentWeight > 3 ? 'enterprise' : 'pro') : 'basic';
+    %>
+    <main class="w-full max-w-6xl mx-auto my-auto py-8 relative z-10 fade-up">
+        
+        <!-- Welcome Title -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-800 tracking-tight font-outfit leading-none">Pilih Paket Lisensi Ruko Anda</h2>
+            <p class="text-slate-400 text-xs sm:text-sm mt-3 font-semibold">
+                Selamat Datang di <strong class="text-sky-600"><%= company.name %></strong>. Aktifkan ruko Anda dengan sistem berlangganan otomatis tingkat atas.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start mb-12">
+            
+            <!-- LEFT & CENTER: Plan and Duration selection (col-span-2) -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- 1. TIER CARDS SELECTION -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Basic Card -->
+                    <% if (currentWeight > 2) { %>
+                        <div id="card-basic" class="clay-card p-6 flex flex-col justify-between opacity-50 grayscale cursor-not-allowed select-none">
+                            <div>
+                                <span class="text-[9px] font-extrabold bg-rose-50 text-rose-600 border border-rose-100 px-3 py-1 rounded-full uppercase tracking-wider font-outfit font-black">Downgrade Diblokir</span>
+                                <h3 class="text-xl font-black font-outfit mt-4 text-slate-800">BASIC PLAN</h3>
+                                <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">Downgrade tidak diizinkan via web saat paket tinggi aktif.</p>
+                    <% } else { %>
+                        <div id="card-basic" onclick="selectPlan('basic')" class="clay-card p-6 flex flex-col justify-between cursor-pointer <%= initialPlan === 'basic' ? 'plan-card-selected' : '' %>">
+                            <div>
+                                <span class="text-[9px] font-extrabold bg-slate-100 text-slate-500 border border-slate-200 px-3 py-1 rounded-full uppercase tracking-wider font-outfit"><%= company.plan_tier === 'basic' && isActive ? 'Aktif Saat Ini' : 'Sederhana' %></span>
+                                <h3 class="text-xl font-black font-outfit mt-4 text-slate-800">BASIC PLAN</h3>
+                                <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">Cocok untuk toko ruko mandiri pemula.</p>
+                    <% } %>
+                            
+                                <div class="my-5">
+                                    <span class="text-2xl font-black text-sky-500 font-outfit">Rp 150.000</span>
+                                    <span class="text-slate-400 text-[10px] font-bold"> / Bln</span>
+                                </div>
+
+                                <ul class="space-y-2 text-[11px] text-slate-600 border-t border-slate-100 pt-4">
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        Maksimal 2 Cabang Ruko
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        Maksimal 5 Staff Karyawan
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        Semua Modul Keuangan & POS
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    <!-- Pro Card -->
+                    <% if (currentWeight > 3) { %>
+                        <div id="card-pro" class="clay-card p-6 flex flex-col justify-between opacity-50 grayscale cursor-not-allowed select-none relative overflow-hidden">
+                            <div class="absolute top-3 right-3 bg-slate-400 text-white text-[8px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider font-outfit shadow-sm">Nonaktif</div>
+                            <div>
+                                <span class="text-[9px] font-extrabold bg-rose-50 text-rose-600 border border-rose-100 px-3 py-1 rounded-full uppercase tracking-wider font-outfit font-black">Downgrade Diblokir</span>
+                                <h3 class="text-xl font-black font-outfit mt-4 text-slate-800">PRO PLAN</h3>
+                                <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">Downgrade tidak diizinkan via web saat paket tinggi aktif.</p>
+                    <% } else { %>
+                        <div id="card-pro" onclick="selectPlan('pro')" class="clay-card p-6 flex flex-col justify-between cursor-pointer <%= initialPlan === 'pro' ? 'plan-card-selected' : '' %> relative overflow-hidden">
+                            <div class="absolute top-3 right-3 bg-sky-500 text-white text-[8px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider font-outfit shadow-sm">Terpopuler</div>
+                            <div>
+                                <span class="text-[9px] font-extrabold bg-sky-50 text-sky-600 border border-sky-100 px-3 py-1 rounded-full uppercase tracking-wider font-outfit"><%= company.plan_tier === 'pro' && isActive ? 'Aktif Saat Ini' : 'Terbaik' %></span>
+                                <h3 class="text-xl font-black font-outfit mt-4 text-slate-800">PRO PLAN</h3>
+                                <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">Pilihan tepat untuk perkembangan cabang ruko.</p>
+                    <% } %>
+                            
+                                <div class="my-5">
+                                    <span class="text-2xl font-black text-sky-500 font-outfit">Rp 300.000</span>
+                                    <span class="text-slate-400 text-[10px] font-bold"> / Bln</span>
+                                </div>
+
+                                <ul class="space-y-2 text-[11px] text-slate-600 border-t border-slate-100 pt-4">
+                                    <li class="flex items-center gap-2 font-bold text-sky-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        Maksimal 5 Cabang Ruko
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        Maksimal 15 Staff Karyawan
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        Log Audit & Excel Ledger
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    <!-- Enterprise Card -->
+                    <div id="card-enterprise" onclick="selectPlan('enterprise')" class="clay-card p-6 flex flex-col justify-between cursor-pointer <%= initialPlan === 'enterprise' ? 'plan-card-selected' : '' %>">
+                        <div>
+                            <span class="text-[9px] font-extrabold bg-purple-50 text-purple-600 border border-purple-100 px-3 py-1 rounded-full uppercase tracking-wider font-outfit"><%= company.plan_tier === 'enterprise' && isActive ? 'Aktif Saat Ini' : 'Skala Besar' %></span>
+                            <h3 class="text-xl font-black font-outfit mt-4 text-slate-800">ENTERPRISE</h3>
+                            <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">Solusi tanpa batas ruko retail besar.</p>
+                            
+                            <div class="my-5">
+                                <span class="text-2xl font-black text-purple-500 font-outfit">Rp 600.000</span>
+                                <span class="text-slate-400 text-[10px] font-bold"> / Bln</span>
+                            </div>
+
+                            <ul class="space-y-2 text-[11px] text-slate-600 border-t border-slate-100 pt-4">
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                                    Cabang Tanpa Batas
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                                    Staff Tanpa Batas
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                                    Mutasi Serial IMEI & Multi-DB
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DURATION SELECTION -->
+                <div class="clay-card p-6">
+                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-outfit mb-4">Pilih Durasi Berlangganan</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <button type="button" id="dur-1" onclick="selectDuration(1, 0)" class="duration-btn-selected p-4 border border-slate-200 rounded-2xl text-xs font-bold text-slate-600 bg-white transition hover:bg-slate-50 flex flex-col items-center justify-center">
+                            <span>1 Bulan</span>
+                            <span class="text-[9px] text-slate-400 font-normal mt-0.5">Harga Normal</span>
+                        </button>
+                        <button type="button" id="dur-6" onclick="selectDuration(6, 10)" class="p-4 border border-slate-200 rounded-2xl text-xs font-bold text-slate-600 bg-white transition hover:bg-slate-50 flex flex-col items-center justify-center relative overflow-hidden">
+                            <span class="absolute top-1 right-1 bg-emerald-500 text-white text-[7px] font-black px-1 rounded">Hemat 10%</span>
+                            <span>6 Bulan</span>
+                            <span class="text-[9px] text-emerald-500 font-normal mt-0.5">Hemat 10%</span>
+                        </button>
+                        <button type="button" id="dur-12" onclick="selectDuration(12, 20)" class="p-4 border border-slate-200 rounded-2xl text-xs font-bold text-slate-600 bg-white transition hover:bg-slate-50 flex flex-col items-center justify-center relative overflow-hidden">
+                            <span class="absolute top-1 right-1 bg-emerald-500 text-white text-[7px] font-black px-1 rounded">Hemat 20%</span>
+                            <span>12 Bulan</span>
+                            <span class="text-[9px] text-emerald-500 font-normal mt-0.5">Hemat 20%</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. PROMO CODE INPUT -->
+                <div class="clay-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-outfit">Punya Kode Voucher / Promo?</h3>
+                        <p class="text-slate-400 text-[10px] font-medium mt-0.5">Terapkan diskon tambahan dari platform kami.</p>
+                    </div>
+                    <div class="flex gap-2 max-w-sm w-full">
+                        <input type="text" id="promoCodeInput" placeholder="Contoh: TrueMarginPRO2026" value="<%= savedPromoCode %>" class="w-full p-3 rounded-xl clay-input uppercase text-xs">
+                        <button type="button" onclick="applyPromoCode()" class="clay-btn clay-blue font-bold px-6 py-2">Pakai</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Order Summary (col-span-1) -->
+            <div class="lg:col-span-1 clay-card p-6 flex flex-col justify-between h-full min-h-[380px]">
+                <div>
+                    <div class="border-b border-slate-100 pb-4 mb-4">
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-outfit">Ringkasan Tagihan</h3>
+                        <p class="text-slate-400 text-[10px] font-medium mt-0.5">Verifikasi total nilai lisensi sebelum checkout.</p>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between font-semibold text-slate-600">
+                            <span>Paket Dipilih:</span>
+                            <span id="summary-plan" class="text-slate-800 font-bold uppercase">Basic</span>
+                        </div>
+                        <div class="flex justify-between font-semibold text-slate-600">
+                            <span>Harga Paket:</span>
+                            <span id="summary-price">Rp 150.000 / Bln</span>
+                        </div>
+                        <div class="flex justify-between font-semibold text-slate-600">
+                            <span>Durasi:</span>
+                            <span id="summary-duration" class="font-bold text-slate-800">1 Bulan</span>
+                        </div>
+                        <div class="flex justify-between font-semibold text-slate-600">
+                            <span>Subtotal:</span>
+                            <span id="summary-subtotal" class="font-bold text-slate-800">Rp 150.000</span>
+                        </div>
+                        <div id="summary-dur-discount-row" class="flex justify-between font-semibold text-emerald-600 hidden">
+                            <span>Diskon Durasi:</span>
+                            <span id="summary-dur-discount">-Rp 0</span>
+                        </div>
+                        <div id="summary-promo-discount-row" class="flex justify-between font-semibold text-emerald-600 hidden">
+                            <span>Kupon Promo:</span>
+                            <span id="summary-promo-discount">-Rp 0</span>
+                        </div>
+                        <div id="promoFeedback" class="text-[9px] text-rose-600 italic font-semibold hidden"></div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100 mt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xs font-black text-slate-500 uppercase">Total Tagihan</span>
+                        <span id="summary-total" class="text-xl font-black text-emerald-600 font-outfit">Rp 150.000</span>
+                    </div>
+
+                    <!-- Tombol checkout terintegrasi Midtrans Snap -->
+                    <button type="button" id="payButton" onclick="triggerCheckout()" class="w-full py-4 clay-btn clay-blue font-black uppercase text-xs tracking-wider rounded-2xl">
+                        Bayar Sekarang
+                    </button>
+                    
+                    <!-- Fallback trial option (Hanya jika belum klaim trial) -->
+                    <% if (company.trial_claimed === 0) { %>
+                        <form action="/billing/select-trial" method="POST" class="mt-2 text-center">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <button type="submit" class="text-[10px] text-slate-400 hover:text-sky-500 font-bold transition">
+                                Atau Klaim Free Trial <%= company.name %> Perdana
+                            </button>
+                        </form>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full text-center py-6 text-slate-400 text-xs border-t border-slate-200 mt-8 relative z-10">
+        <p>&copy; 2026 PT TrueMargin Solusindo. Hak Cipta Dilindungi.</p>
+    </footer>
+    <div id="plan-prices-data" data-prices="<%= JSON.stringify(PLAN_PRICES) %>" class="hidden"></div>
+
+    <script>
+        // Data Default
+        const prices = JSON.parse(document.getElementById('plan-prices-data').getAttribute('data-prices'));
+        
+        let selectedPlan = '<%= initialPlan %>';
+        let selectedMonths = 1;
+        let durationDiscountPercent = 0;
+        let promoDiscountPercent = 0;
+        let promoDiscountAmount = 0;
+
+        function selectPlan(plan) {
+            selectedPlan = plan;
+            
+            // Toggle highlight visual
+            ['basic', 'pro', 'enterprise'].forEach(p => {
+                const card = document.getElementById(`card-${p}`);
+                if (card) card.classList.remove('plan-card-selected');
+            });
+            document.getElementById(`card-${plan}`).classList.add('plan-card-selected');
+
+            calculateTotal();
+        }
+
+        function selectDuration(months, discount) {
+            selectedMonths = months;
+            durationDiscountPercent = discount;
+
+            // Toggle highlight visual
+            [1, 6, 12].forEach(m => {
+                const btn = document.getElementById(`dur-${m}`);
+                if (btn) btn.classList.remove('duration-btn-selected');
+            });
+            document.getElementById(`dur-${months}`).classList.add('duration-btn-selected');
+
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const pricePerMonth = prices[selectedPlan];
+            const subtotal = pricePerMonth * selectedMonths;
+
+            // Hitung diskon durasi
+            const durDiscount = subtotal * (durationDiscountPercent / 100);
+            
+            // Hitung diskon promo
+            let promoDiscount = 0;
+            if (promoDiscountPercent > 0) {
+                promoDiscount = subtotal * (promoDiscountPercent / 100);
+            } else if (promoDiscountAmount > 0) {
+                promoDiscount = promoDiscountAmount;
+            }
+
+            const finalAmount = Math.max(0, subtotal - durDiscount - promoDiscount);
+
+            // Update DOM Summary
+            document.getElementById('summary-plan').innerText = selectedPlan;
+            document.getElementById('summary-price').innerText = `Rp ${pricePerMonth.toLocaleString('id-ID')} / Bln`;
+            document.getElementById('summary-duration').innerText = `${selectedMonths} Bulan`;
+            document.getElementById('summary-subtotal').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+
+            // Update Label Tombol Bayar secara Dinamis (Upgrade/Perpanjang)
+            const currentPlan = '<%= company.plan_tier %>';
+            const isSubActive = '<%= isActive %>' === 'true';
+            const payBtn = document.getElementById('payButton');
+            if (payBtn && payBtn.innerText !== 'Sedang Menghubungkan...') {
+                if (selectedPlan === currentPlan && isSubActive) {
+                    payBtn.innerText = 'Perpanjang Paket Sekarang';
+                } else if (isSubActive) {
+                    payBtn.innerText = 'Upgrade Paket Sekarang';
+                } else {
+                    payBtn.innerText = 'Bayar Sekarang';
+                }
+            }
+
+            // Diskon Durasi Row
+            const durRow = document.getElementById('summary-dur-discount-row');
+            if (durationDiscountPercent > 0) {
+                document.getElementById('summary-dur-discount').innerText = `-Rp ${durDiscount.toLocaleString('id-ID')}`;
+                durRow.classList.remove('hidden');
+            } else {
+                durRow.classList.add('hidden');
+            }
+
+            // Diskon Promo Row
+            const promoRow = document.getElementById('summary-promo-discount-row');
+            if (promoDiscount > 0) {
+                document.getElementById('summary-promo-discount').innerText = `-Rp ${promoDiscount.toLocaleString('id-ID')}`;
+                promoRow.classList.remove('hidden');
+            } else {
+                promoRow.classList.add('hidden');
+            }
+
+            document.getElementById('summary-total').innerText = `Rp ${finalAmount.toLocaleString('id-ID')}`;
+        }
+
+        let lockedPlan = null;
+
+        function showVoucherClaimPopup(data) {
+            const backdropId = 'voucher-claim-modal';
+            const existing = document.getElementById(backdropId);
+            if (existing) existing.remove();
+
+            const backdrop = document.createElement('div');
+            backdrop.id = backdropId;
+            backdrop.style.cssText = 'position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background-color: rgba(15, 23, 42, 0.4) !important; backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; display: flex !important; align-items: center !important; justify-content: center !important; z-index: 999999999 !important; padding: 16px !important; transition: opacity 0.3s ease !important; opacity: 0 !important;';
+
+            let discountText = 'Bonus Akses Tanpa Biaya';
+            if (data.discount_percent > 0) {
+                discountText = `Potongan Diskon ${data.discount_percent}%`;
+            } else if (data.discount_amount > 0) {
+                discountText = `Potongan Diskon Rp ${data.discount_amount.toLocaleString('id-ID')}`;
+            }
+
+            let planLabel = 'Semua Paket';
+            if (data.target_plan && data.target_plan !== 'all') {
+                planLabel = data.target_plan.toUpperCase() + ' PLAN';
+            }
+
+            let bonusText = '';
+            if (data.trial_extension_days > 0) {
+                bonusText = `<div class="flex items-center gap-3">
+                                <span class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-[10px] font-bold">✓</span>
+                                <span class="text-slate-600 font-semibold">Bonus Uji Uji Coba +${data.trial_extension_days} Hari</span>
+                             </div>`;
+            }
+
+            backdrop.innerHTML = `
+                <div class="transform scale-95 transition-all duration-300 opacity-0" 
+                     style="background: #ffffff !important; 
+                            border-radius: 28px !important; 
+                            border-top: 6px solid #10b981 !important; 
+                            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3) !important;
+                            padding: 32px !important;
+                            width: 100% !important;
+                            max-width: 380px !important;
+                            display: flex !important;
+                            flex-direction: column !important;
+                            gap: 20px !important;
+                            text-align: center !important;
+                            position: relative !important;
+                            z-index: 1000000000 !important;
+                            font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif !important;">
+                    
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-emerald-500/10 to-transparent rounded-full blur-xl pointer-events-none"></div>
+                    
+                    <div class="space-y-5">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        
+                        <div class="space-y-1.5">
+                            <span class="text-[9px] font-black text-emerald-600 bg-emerald-50 border border-emerald-100/50 px-2.5 py-0.5 rounded-md uppercase tracking-wider font-outfit">Voucher Berhasil Diklaim</span>
+                            <h4 class="text-xl font-black text-slate-800 tracking-tight font-outfit m-0">${data.code}</h4>
+                            <p class="text-xs text-slate-400 font-medium m-0">
+                                Kode promo berhasil diverifikasi oleh sistem.
+                            </p>
+                        </div>
+
+                        <!-- Voucher Details -->
+                        <div class="bg-slate-50/80 border border-slate-100 rounded-2xl p-4 text-left text-xs space-y-2.5">
+                            <div class="flex items-center gap-3">
+                                <span class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-[10px] font-bold">✓</span>
+                                <span class="text-slate-600 font-semibold">${discountText}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-[10px] font-bold">✓</span>
+                                <span class="text-slate-600 font-semibold">Terkunci untuk: <strong class="text-indigo-600">${planLabel}</strong></span>
+                            </div>
+                            ${bonusText}
+                        </div>
+
+                        <div class="flex flex-col gap-2 pt-1.5">
+                            <button id="confirmClaimBtn" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold rounded-2xl transition-all text-xs uppercase tracking-wider shadow-md text-center cursor-pointer border-0">
+                                Aktifkan Paket Sekarang ⚡
+                            </button>
+                            <button id="closeClaimModalBtn" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 font-bold rounded-2xl transition-all text-[10px] uppercase tracking-wider cursor-pointer border-0">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const mainElement = document.querySelector('main') || document.body;
+            mainElement.appendChild(backdrop);
+
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                backdrop.firstElementChild.classList.remove('opacity-0', 'scale-95');
+            }, 10);
+
+            const closeModal = () => {
+                backdrop.classList.add('opacity-0');
+                backdrop.firstElementChild.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => backdrop.remove(), 300);
+            };
+
+            backdrop.addEventListener('click', function(e) {
+                if (e.target === backdrop) closeModal();
+            });
+
+            document.getElementById('closeClaimModalBtn').addEventListener('click', closeModal);
+            
+            document.getElementById('confirmClaimBtn').addEventListener('click', function() {
+                closeModal();
+                triggerCheckout();
+            });
+        }
+
+        async function applyPromoCode() {
+            const input = document.getElementById('promoCodeInput');
+            const feedback = document.getElementById('promoFeedback');
+            const code = input.value.trim();
+
+            if (!code) {
+                // RESET LOCK
+                lockedPlan = null;
+                ['basic', 'pro', 'enterprise'].forEach(p => {
+                    const card = document.getElementById(`card-${p}`);
+                    if (card) {
+                        card.classList.remove('pointer-events-none', 'opacity-40');
+                        const lockBadge = document.getElementById(`lock-badge-${p}`);
+                        if (lockBadge) lockBadge.remove();
+                        const actBadge = document.getElementById(`active-badge-${p}`);
+                        if (actBadge) actBadge.remove();
+                    }
+                });
+
+                promoDiscountPercent = 0;
+                promoDiscountAmount = 0;
+                feedback.className = 'text-[9px] text-rose-600 italic font-semibold mt-1.5 pl-1';
+                feedback.innerText = 'Harap masukkan kode voucher.';
+                feedback.classList.remove('hidden');
+                calculateTotal();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/auth/check-promo?code=${encodeURIComponent(code)}`);
+                const data = await response.json();
+                
+                if (data.valid) {
+                    promoDiscountPercent = data.discount_percent;
+                    promoDiscountAmount = data.discount_amount;
+                    feedback.className = 'text-[9px] text-emerald-600 font-bold mt-1.5 pl-1';
+                    
+                    // LOCK PLAN JIKA TARGET PLAN BUKAN 'ALL'
+                    if (data.target_plan && data.target_plan !== 'all') {
+                        lockedPlan = data.target_plan;
+                        selectPlan(data.target_plan);
+                        
+                        // Disable klik plan lain
+                        ['basic', 'pro', 'enterprise'].forEach(p => {
+                            const card = document.getElementById(`card-${p}`);
+                            if (card) {
+                                if (p !== data.target_plan) {
+                                    card.classList.add('pointer-events-none', 'opacity-40');
+                                    // Tambahkan indikator terkunci jika belum ada
+                                    let lockBadge = document.getElementById(`lock-badge-${p}`);
+                                    if (!lockBadge) {
+                                        lockBadge = document.createElement('span');
+                                        lockBadge.id = `lock-badge-${p}`;
+                                        lockBadge.className = 'absolute top-3 left-3 px-2 py-0.5 bg-slate-200 text-slate-500 rounded text-[8px] font-black uppercase tracking-wider';
+                                        lockBadge.innerText = '🔒 Terkunci';
+                                        card.style.position = 'relative';
+                                        card.appendChild(lockBadge);
+                                    }
+                                    const actBadge = document.getElementById(`active-badge-${p}`);
+                                    if (actBadge) actBadge.remove();
+                                } else {
+                                    // Tambahkan badge aktif voucher
+                                    let actBadge = document.getElementById(`active-badge-${p}`);
+                                    if (!actBadge) {
+                                        actBadge = document.createElement('span');
+                                        actBadge.id = `active-badge-${p}`;
+                                        actBadge.className = 'absolute top-3 left-3 px-2 py-0.5 bg-emerald-500 text-white rounded text-[8px] font-black uppercase tracking-wider animate-bounce';
+                                        actBadge.innerText = '✨ Voucher Aktif';
+                                        card.style.position = 'relative';
+                                        card.appendChild(actBadge);
+                                    }
+                                    const lockBadge = document.getElementById(`lock-badge-${p}`);
+                                    if (lockBadge) lockBadge.remove();
+                                }
+                            }
+                        });
+                    } else {
+                        // Reset lock jika target plan = 'all'
+                        lockedPlan = null;
+                        ['basic', 'pro', 'enterprise'].forEach(p => {
+                            const card = document.getElementById(`card-${p}`);
+                            if (card) {
+                                card.classList.remove('pointer-events-none', 'opacity-40');
+                                const lockBadge = document.getElementById(`lock-badge-${p}`);
+                                if (lockBadge) lockBadge.remove();
+                                const actBadge = document.getElementById(`active-badge-${p}`);
+                                if (actBadge) actBadge.remove();
+                            }
+                        });
+                    }
+
+                    // Tampilkan popup sukses klaim
+                    showVoucherClaimPopup(data);
+                    
+                    if (data.discount_percent > 0) {
+                        feedback.innerText = `Kupon Berhasil! Potongan ${data.discount_percent}% diterapkan.`;
+                    } else if (data.discount_amount > 0) {
+                        feedback.innerText = `Kupon Berhasil! Potongan Rp ${data.discount_amount.toLocaleString('id-ID')} diterapkan.`;
+                    } else {
+                        feedback.innerText = 'Kupon Khusus Trial!';
+                        promoDiscountPercent = 0;
+                        promoDiscountAmount = 0;
+                    }
+                    feedback.classList.remove('hidden');
+                } else {
+                    // RESET LOCK
+                    lockedPlan = null;
+                    ['basic', 'pro', 'enterprise'].forEach(p => {
+                        const card = document.getElementById(`card-${p}`);
+                        if (card) {
+                            card.classList.remove('pointer-events-none', 'opacity-40');
+                            const lockBadge = document.getElementById(`lock-badge-${p}`);
+                            if (lockBadge) lockBadge.remove();
+                            const actBadge = document.getElementById(`active-badge-${p}`);
+                            if (actBadge) actBadge.remove();
+                        }
+                    });
+
+                    promoDiscountPercent = 0;
+                    promoDiscountAmount = 0;
+                    feedback.className = 'text-[9px] text-rose-600 italic font-semibold mt-1.5 pl-1';
+                    feedback.innerText = data.message;
+                    feedback.classList.remove('hidden');
+                }
+            } catch (error) {
+                promoDiscountPercent = 0;
+                promoDiscountAmount = 0;
+                feedback.className = 'text-[9px] text-rose-600 italic font-semibold mt-1.5 pl-1';
+                feedback.innerText = 'Gagal memvalidasi kupon.';
+                feedback.classList.remove('hidden');
+            }
+            calculateTotal();
+        }
+
+        // Jalankan checkout Midtrans Snap
+        async function triggerCheckout() {
+            const payBtn = document.getElementById('payButton');
+            payBtn.disabled = true;
+            payBtn.innerText = 'Sedang Menghubungkan...';
+
+            const csrfToken = document.getElementById('csrfToken').value;
+            const promoCode = document.getElementById('promoCodeInput').value.trim();
+
+            try {
+                const response = await fetch('/billing/create-transaction', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-csrf-token': csrfToken
+                    },
+                    body: JSON.stringify({
+                        plan_tier: selectedPlan,
+                        billing_period: selectedMonths,
+                        promo_code: promoCode
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Gagal menghubungi server billing.');
+                }
+
+                if (data.isFree) {
+                    window.location.href = data.redirect_url;
+                    return;
+                }
+
+                // Jalankan modal checkout Snap Midtrans
+                if (window.snap && typeof window.snap.pay === 'function') {
+                    window.snap.pay(data.token, {
+                        onSuccess: function (result) {
+                            console.log("Success:", result);
+                            window.location.href = "/finance/billing?pay_success=true";
+                        },
+                        onPending: function (result) {
+                            console.log("Pending:", result);
+                            window.location.href = "/finance/billing?pay_pending=true";
+                        },
+                        onError: function (result) {
+                            console.error("Error:", result);
+                            alert("Pembayaran gagal. Silakan coba lagi.");
+                            payBtn.disabled = false;
+                            payBtn.innerText = 'Bayar Sekarang';
+                        },
+                        onClose: function () {
+                            console.log("Customer closed the checkout modal");
+                            payBtn.disabled = false;
+                            payBtn.innerText = 'Bayar Sekarang';
+                        }
+                    });
+
+                    // Fallback Pintar: Jika dalam 4 detik iframe Midtrans Snap tidak muncul di DOM,
+                    // alihkan user langsung menggunakan redirect_url (misal: akibat konflik kunci API atau adblocker)
+                    setTimeout(() => {
+                        const snapIframe = document.getElementById('snap-midtrans');
+                        if (!snapIframe) {
+                            console.warn("Snap iframe did not load in 4 seconds. Redirecting to payment page...");
+                            if (data.redirect_url) {
+                                window.location.href = data.redirect_url;
+                            }
+                        }
+                    }, 4000);
+                } else if (data.redirect_url) {
+                    // Fallback jika snap tidak termuat atau terblokir di browser client (desktop/adblocker)
+                    console.warn("Snap JS is not loaded or blocked. Redirecting to payment page directly.");
+                    window.location.href = data.redirect_url;
+                } else {
+                    throw new Error("Metode pembayaran Snap tidak tersedia dan link pembayaran tidak ditemukan.");
+                }
+
+            } catch (err) {
+                alert('Eror: ' + err.message);
+                payBtn.disabled = false;
+                payBtn.innerText = 'Bayar Sekarang';
+            }
+        }
+
+        // Auto apply voucher pada pemuatan awal jika tersimpan
+        window.addEventListener('DOMContentLoaded', () => {
+            calculateTotal();
+            if (document.getElementById('promoCodeInput').value) {
+                applyPromoCode();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "iphone-finance",
+  "version": "1.0.0",
+  "description": "Sistem Keuangan Multi-Cabang Toko iPhone",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "build:css": "tailwindcss -i ./public/css/tailwind-input.css -o ./public/css/tailwind.css --minify"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^1.20.2",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.5.2",
+    "express-session": "^1.19.0",
+    "helmet": "^8.2.0",
+    "multer": "^2.2.0",
+    "mysql2": "^3.9.7",
+    "resend": "^4.0.1",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.2",
+    "tailwindcss": "^4.3.2"
+  }
+}

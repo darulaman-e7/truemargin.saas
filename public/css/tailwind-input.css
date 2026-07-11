@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@theme {
+  --font-outfit: "Outfit", sans-serif;
+  --font-plus: "Plus Jakarta Sans", sans-serif;
+}

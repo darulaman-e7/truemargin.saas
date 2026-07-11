@@ -1,0 +1,244 @@
+<%- include('layouts/header') %>
+
+<!-- Page Title -->
+<div class="mb-8 relative z-10 fade-up">
+    <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit">Siklus Hidup & Billing Langganan</h2>
+    <p class="text-slate-400 text-xs mt-1 font-medium">Perpanjang masa aktif lisensi SaaS toko Anda, kelola tagihan pembayaran, dan pantau riwayat invoice secara otomatis.</p>
+</div>
+
+<!-- Billing status message query banners -->
+<% if (typeof query !== 'undefined' && query.upgrade_needed) { %>
+    <div class="mb-8 p-4 rounded-2xl border bg-amber-50 border-amber-100 text-amber-800 text-xs font-semibold flex items-start gap-3 relative z-10 shadow-sm fade-up">
+        <span class="p-1 bg-amber-100 rounded-lg text-amber-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        </span>
+        <div>
+            <p class="font-extrabold text-amber-900">Perlu Upgrade Lisensi Ruko!</p>
+            <p class="text-[10px] text-amber-700 mt-0.5 leading-relaxed">
+                <% if (query.upgrade_needed === 'audit') { %>
+                    Fitur **Log Audit Trail** terperinci memerlukan lisensi **Paket PRO** atau **Enterprise**.
+                <% } else if (query.upgrade_needed === 'imei') { %>
+                    Fitur input **Serial IMEI & Mutasi Stok Serial** memerlukan lisensi **Paket ENTERPRISE**.
+                <% } %>
+                Silakan lakukan penyesuaian atau tingkatkan paket berlangganan ruko Anda di bawah ini untuk membuka akses.
+            </p>
+        </div>
+    </div>
+<% } %>
+
+<% if (typeof query !== 'undefined' && query.pay_success === 'true') { %>
+    <div class="mb-8 p-4 rounded-2xl border bg-emerald-50 border-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-3 relative z-10 shadow-sm fade-up animate-pulse-subtle">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+        <span>Pembayaran Anda sukses diproses dan diverifikasi! Masa aktif dan limitasi paket ruko Anda telah diperbarui secara langsung.</span>
+    </div>
+<% } else if (typeof query !== 'undefined' && query.pay_pending === 'true') { %>
+    <div class="mb-8 p-4 rounded-2xl border bg-amber-50 border-amber-100 text-amber-800 text-xs font-semibold flex items-center gap-3 relative z-10 shadow-sm fade-up">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+        <span>Pembayaran Anda masih pending atau sedang dalam proses. Silakan selesaikan pembayaran Anda di gerai / aplikasi perbankan Anda.</span>
+    </div>
+<% } else if (typeof query !== 'undefined' && query.pay_failed === 'true') { %>
+    <div class="mb-8 p-4 rounded-2xl border bg-rose-50 border-rose-100 text-rose-800 text-xs font-semibold flex items-center gap-3 relative z-10 shadow-sm fade-up">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+        <span>Pembayaran dibatalkan atau ditolak. Silakan lakukan proses checkout ulang untuk berlangganan.</span>
+    </div>
+<% } else if (typeof query !== 'undefined' && query.pay_error === 'not_found') { %>
+    <div class="mb-8 p-4 rounded-2xl border bg-slate-50 border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-3 relative z-10 shadow-sm fade-up">
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+        <span>Transaksi belum tercatat di sistem Midtrans. Jika Anda baru saja checkout, silakan buka popup pembayaran dan pilih metode bayar terlebih dahulu.</span>
+    </div>
+<% } %>
+
+<!-- Billing and Renewal Status -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8 relative z-10 items-stretch fade-up">
+
+    <!-- Left Column: Subscription Status Card -->
+    <div class="clay-card p-6 flex flex-col justify-between group">
+        <div>
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest font-outfit">Status Langganan</span>
+                <span class="p-2 rounded-xl border shadow-sm <%= company.sub_status === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-rose-50 text-rose-600 border-rose-100' %>">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                </span>
+            </div>
+            
+            <h3 class="text-2xl font-black font-outfit uppercase tracking-wider mb-2 <%= company.sub_status === 'active' ? 'text-emerald-500' : 'text-rose-500' %>">
+                <%= company.sub_status === 'active' ? 'AKTIF' : (company.sub_status === 'suspended' ? 'DIBLOKIR' : 'KEDALUWARSA') %>
+            </h3>
+            
+            <p class="text-xs text-slate-400 font-semibold">
+                Berlaku hingga: <strong class="text-slate-700"><%= company.sub_expires_at ? new Date(company.sub_expires_at).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) : 'Tidak Terbatas' %></strong>
+            </p>
+
+            <div class="mt-5 relative overflow-hidden rounded-2xl shadow-sm border p-4 transition-all duration-300
+                <%= remainingDays <= 0 ? 'bg-rose-50 border-rose-200' : (remainingDays <= 5 ? 'bg-amber-50 border-amber-200' : 'bg-sky-50 border-sky-200') %>">
+                
+                <!-- Decorative Blur Glow -->
+                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full opacity-20 blur-2xl
+                    <%= remainingDays <= 0 ? 'bg-rose-500' : (remainingDays <= 5 ? 'bg-amber-500' : 'bg-sky-500') %>"></div>
+                
+                <div class="flex items-center justify-between mb-1 relative z-10">
+                    <span class="text-[9px] font-black uppercase tracking-widest font-outfit
+                        <%= remainingDays <= 0 ? 'text-rose-700' : (remainingDays <= 5 ? 'text-amber-700' : 'text-sky-700') %>">
+                        Sisa Waktu Akses
+                    </span>
+                    <% if (remainingDays <= 5 && remainingDays > 0) { %>
+                        <span class="flex h-2.5 w-2.5 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                        </span>
+                    <% } %>
+                </div>
+                
+                <div class="flex items-end gap-1.5 relative z-10">
+                    <span class="text-4xl font-black font-outfit leading-none tracking-tight
+                        <%= remainingDays <= 0 ? 'text-rose-900' : (remainingDays <= 5 ? 'text-amber-900' : 'text-sky-900') %>">
+                        <%= Math.max(0, remainingDays) %>
+                    </span>
+                    <span class="text-xs font-extrabold mb-1
+                        <%= remainingDays <= 0 ? 'text-rose-700' : (remainingDays <= 5 ? 'text-amber-700' : 'text-sky-700') %>">
+                        Hari
+                    </span>
+                </div>
+                
+                <div class="w-full rounded-full h-1.5 mt-3 mb-2 overflow-hidden
+                    <%= remainingDays <= 0 ? 'bg-rose-200/50' : (remainingDays <= 5 ? 'bg-amber-200/50' : 'bg-sky-200/50') %>">
+                    <% 
+                        // Simulate progress bar based on 30 days max for visuals
+                        let progress = Math.min(100, Math.max(0, (remainingDays / 30) * 100));
+                        if (remainingDays > 30) progress = 100;
+                    %>
+                    <div class="h-1.5 rounded-full <%= remainingDays <= 0 ? 'bg-rose-500' : (remainingDays <= 5 ? 'bg-amber-500' : 'bg-sky-500') %>" style="width: <%= progress %>%"></div>
+                </div>
+                
+                <p class="text-[10px] font-semibold leading-relaxed mt-1 relative z-10
+                    <%= remainingDays <= 0 ? 'text-rose-600' : (remainingDays <= 5 ? 'text-amber-700' : 'text-sky-700') %>">
+                    <% if (remainingDays <= 5 && remainingDays > 0) { %>
+                        Waktu hampir habis! Segera perpanjang lisensi Anda agar operasional kasir tetap berjalan lancar.
+                    <% } else if (remainingDays <= 0) { %>
+                        Masa aktif telah lewat. Akses sistem dibatasi, silakan lakukan pembayaran.
+                    <% } else { %>
+                        Lisensi aktif. Sistem akan memperbarui status secara otomatis dari Midtrans.
+                    <% } %>
+                </p>
+            </div>
+        </div>
+        
+        <p class="text-[10px] text-slate-400 border-t border-slate-100 pt-3 mt-6 font-bold uppercase tracking-wider">TrueMargin Multi-Tenant System</p>
+    </div>
+
+    <!-- Right Column: Subscription Limits & Upgrade Button -->
+    <div class="lg:col-span-2 clay-card p-6 flex flex-col justify-between">
+        <div>
+            <h3 class="text-xs font-bold mb-4 text-sky-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+                <svg xmlns="http://www.w3.org/2050/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Limitasi Paket Ruko & Cabang
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <!-- Plan Tier -->
+                <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl shadow-sm text-center">
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-1">Jenis Paket</p>
+                    <span class="inline-block px-3 py-1 bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold uppercase rounded-lg">
+                        <%= company.plan_tier ? company.plan_tier.toUpperCase() : 'TRIAL' %>
+                    </span>
+                </div>
+                <!-- Branches Limit -->
+                <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl shadow-sm text-center">
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-1">Maksimal Cabang</p>
+                    <p class="text-lg font-black text-slate-800 font-outfit">
+                        <%= company.max_branches >= 9999 ? 'Unlimited' : company.max_branches + ' Ruko' %>
+                    </p>
+                </div>
+                <!-- Employees Limit -->
+                <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl shadow-sm text-center">
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-1">Maksimal Staf</p>
+                    <p class="text-lg font-black text-slate-800 font-outfit">
+                        <%= company.max_employees >= 9999 ? 'Unlimited' : company.max_employees + ' Orang' %>
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl flex items-center justify-between gap-3 text-xs leading-none mb-4">
+                <div>
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Keuntungan Upgrade</p>
+                    <p class="font-extrabold text-slate-700 text-xs mt-1">Dapatkan kapasitas tak terbatas dan multi-database fisik terisolasi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+            <a href="/select-plan" class="w-full py-4 clay-btn clay-blue text-xs font-extrabold uppercase tracking-wider text-center block rounded-2xl">
+                Ubah / Upgrade Paket Langganan SaaS
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Invoice History Table -->
+<div class="clay-card p-6 relative z-10 fade-up">
+    <h3 class="text-xs font-bold mb-4 text-slate-800 uppercase tracking-wider font-outfit">Riwayat Pembayaran & Invoice</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+            <thead>
+                <tr class="border-b-2 border-slate-200 text-slate-500 font-outfit">
+                    <th class="pb-3 pl-2">Tanggal Transaksi</th>
+                    <th class="pb-3">Durasi Paket</th>
+                    <th class="pb-3 text-right">Nominal</th>
+                    <th class="pb-3 text-center">Metode Pembayaran</th>
+                    <th class="pb-3 text-center">Status</th>
+                    <th class="pb-3 text-center">Tanggal Konfirmasi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+                <% if (invoices.length === 0) { %>
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 italic text-xs">Belum ada riwayat tagihan terdaftar.</td>
+                    </tr>
+                <% } else { %>
+                    <% invoices.forEach(inv => { %>
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-3.5 pl-2 text-slate-400 font-semibold"><%= new Date(inv.created_at).toLocaleString('id-ID') %></td>
+                            <td class="py-3.5 font-bold text-slate-800"><%= inv.billing_period %> Bulan</td>
+                            <td class="py-3.5 text-right font-black text-slate-700">Rp <%= parseFloat(inv.amount || 0).toLocaleString('id-ID') %></td>
+                            <td class="py-3.5 text-center text-slate-500 font-bold">
+                                <%= inv.payment_proof || 'Midtrans Gateway' %>
+                            </td>
+                            <td class="py-3.5 text-center">
+                                <% 
+                                    // Hitung apakah transaksi pending sudah melewati 24 jam (kedaluwarsa)
+                                    const isExpired = inv.status === 'pending' && (new Date() - new Date(inv.created_at) > 24 * 60 * 60 * 1000); 
+                                %>
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-extrabold uppercase tracking-wider font-outfit <%= inv.status === 'approved' ? 'badge-green' : ((inv.status === 'rejected' || isExpired) ? 'badge-rose' : 'badge-amber') %>">
+                                    <%= inv.status === 'approved' ? 'LUNAS' : ((inv.status === 'rejected' || isExpired) ? 'BATAL/EXPIRED' : 'PROSES') %>
+                                </span>
+                                <% if (inv.status === 'pending' && !isExpired && inv.order_id) { %>
+                                    <div class="mt-1 flex flex-col items-center gap-1">
+                                        <a href="/billing/check-status/<%= inv.id %>" class="inline-flex items-center text-[10px] text-indigo-600 hover:text-indigo-800 font-extrabold gap-0.5 transition-colors cursor-pointer">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 animate-spin-hover" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89H18v3" />
+                                            </svg>
+                                            Cek Status
+                                        </a>
+                                        <% if (inv.redirect_url) { %>
+                                            <a href="<%= inv.redirect_url %>" target="_blank" class="inline-flex items-center text-[10px] text-emerald-600 hover:text-emerald-800 font-extrabold gap-0.5 transition-colors cursor-pointer">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                                </svg>
+                                                Bayar Sekarang
+                                            </a>
+                                        <% } %>
+                                    </div>
+                                <% } %>
+                            </td>
+                            <td class="py-3.5 text-center text-slate-400 font-semibold">
+                                <%= inv.approved_at ? new Date(inv.approved_at).toLocaleDateString('id-ID') : '-' %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>

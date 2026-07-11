@@ -1,0 +1,325 @@
+<%- include('layouts/header') %>
+
+<% const activeFilters = typeof filters !== 'undefined' ? filters : {}; %>
+
+<!-- Page Header -->
+<div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                Jurnal Keuangan
+            </span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Jurnal Transaksi Keuangan</h2>
+        <p class="text-xs text-slate-400 mt-1.5 font-medium">Catatan komprehensif semua pemasukan penjualan kasir dan pengeluaran operasional toko.</p>
+    </div>
+    <a href="/finance/export/excel?date=<%= activeFilters.date || '' %>&month=<%= activeFilters.month || '' %>&year=<%= activeFilters.year || '' %>" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl transition-all text-[9px] uppercase font-outfit tracking-wider shadow-sm cursor-pointer font-outfit">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+        Unduh Excel
+    </a>
+</div>
+
+<!-- Filter Form Card -->
+<div class="clay-card rounded-3xl p-6 mb-8 relative z-10">
+    <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2.5 mb-5">
+        <span class="w-7 h-7 flex items-center justify-center bg-indigo-100 text-indigo-600 rounded-xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+        </span>
+        Filter Jurnal
+    </h3>
+    <form action="/finance/logs" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end text-xs">
+        <div>
+            <label class="block text-slate-500 font-bold mb-1.5 uppercase tracking-wider text-[9px]">Tanggal Spesifik</label>
+            <input type="date" name="date" value="<%= activeFilters.date || '' %>" class="w-full p-3 clay-input rounded-2xl">
+        </div>
+        <div>
+            <label class="block text-slate-500 font-bold mb-1.5 uppercase tracking-wider text-[9px]">Bulan</label>
+            <select name="month" class="w-full p-3 clay-input rounded-2xl cursor-pointer">
+                <option value="">Semua Bulan</option>
+                <% 
+                const monthNames = [
+                    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+                ];
+                monthNames.forEach((mName, index) => {
+                    const mVal = String(index + 1).padStart(2, '0');
+                    const selected = String(activeFilters.month) === mVal || parseInt(activeFilters.month) === (index + 1) ? 'selected' : '';
+                %>
+                    <option value="<%= mVal %>" <%= selected %>><%= mName %></option>
+                <% }) %>
+            </select>
+        </div>
+        <div>
+            <label class="block text-slate-500 font-bold mb-1.5 uppercase tracking-wider text-[9px]">Tahun</label>
+            <select name="year" class="w-full p-3 clay-input rounded-2xl cursor-pointer">
+                <option value="">Semua Tahun</option>
+                <% 
+                const currentYear = new Date().getFullYear();
+                for (let y = 2024; y <= currentYear + 1; y++) {
+                    const selected = String(activeFilters.year) === String(y) ? 'selected' : '';
+                %>
+                    <option value="<%= y %>" <%= selected %>><%= y %></option>
+                <% } %>
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="cursor-pointer flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl transition-all text-[9px] uppercase font-outfit tracking-wider shadow-sm">
+                Terapkan
+            </button>
+            <a href="/finance/logs" class="cursor-pointer flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black rounded-xl transition-all text-[9px] uppercase font-outfit text-center font-bold">
+                Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tables Layout -->
+<div class="grid grid-cols-1 gap-8 relative z-10">
+    
+    <!-- Income Logs -->
+    <div class="clay-card rounded-3xl p-6">
+        <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2.5 mb-5">
+            <span class="w-7 h-7 flex items-center justify-center bg-emerald-100 text-emerald-600 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>
+            </span>
+            Jurnal Pemasukan Kas
+            <span class="ml-auto text-[9px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg"><%= incomeLogs.length %> transaksi</span>
+        </h3>
+        <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-white sticky top-0 text-slate-400 z-10 font-outfit border-b-2 border-slate-100">
+                    <tr>
+                        <th class="p-3">Asal Toko</th>
+                        <th class="p-3">Deskripsi Transaksi</th>
+                        <th class="p-3 text-center">Volume</th>
+                        <th class="p-3 text-right">Modal Pokok</th>
+                        <th class="p-3 text-right">Total Uang Masuk</th>
+                        <th class="p-3 text-right">Laba Bersih</th>
+                        <th class="p-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <% if (incomeLogs.length === 0) { %>
+                        <tr>
+                            <td colspan="7" class="p-4 text-center text-slate-500 italic">Belum ada data pemasukan kas tercatat.</td>
+                        </tr>
+                    <% } else { %>
+                        <% incomeLogs.forEach(log => { %>
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-3 font-bold text-slate-500 font-outfit"><%= log.branch_name %></td>
+                                <td class="p-3 font-bold text-slate-800 font-outfit">Penjualan <%= log.model_name %> <span class="text-slate-400 font-normal text-[10px] ml-1">(<%= log.variant %>)</span></td>
+                                <td class="p-3 text-center font-black text-sky-600"><%= log.quantity %> Unit</td>
+                                <td class="p-3 text-right text-slate-500 font-medium">Rp <%= parseFloat(log.total_cost_price).toLocaleString('id-ID') %></td>
+                                <td class="p-3 text-right text-slate-800 font-bold">Rp <%= parseFloat(log.total_selling_price).toLocaleString('id-ID') %></td>
+                                <td class="p-3 text-right">
+                                    <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-black tracking-wider bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 uppercase font-outfit">
+                                        + Rp <%= parseFloat(log.profit).toLocaleString('id-ID') %>
+                                    </span>
+                                </td>
+                                <td class="p-3 text-center">
+                                    <button onclick="openInvoice(this)" 
+                                            data-id="<%= log.id %>"
+                                            data-branch="<%= log.branch_name %>"
+                                            data-model="<%= log.model_name %> (<%= log.variant %>)"
+                                            data-qty="<%= log.quantity %>"
+                                            data-total="<%= log.total_selling_price %>"
+                                            data-tax="<%= log.tax_amount || 0 %>"
+                                            data-date="<%= new Date(log.transaction_date).toLocaleString('id-ID') %>"
+                                            class="bg-blue-500/10 text-blue-600 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded-lg border border-blue-500/20 transition text-[9px] font-bold cursor-pointer font-outfit">
+                                        Struk
+                                    </button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Expense Logs -->
+    <div class="clay-card rounded-3xl p-6">
+        <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider font-outfit flex items-center gap-2.5 mb-5">
+            <span class="w-7 h-7 flex items-center justify-center bg-rose-100 text-rose-600 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6" /></svg>
+            </span>
+            Jurnal Pengeluaran Kas
+            <span class="ml-auto text-[9px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg"><%= expenseLogs.length %> pengeluaran</span>
+        </h3>
+        <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-white sticky top-0 text-slate-400 z-10 font-outfit border-b-2 border-slate-100">
+                    <tr>
+                        <th class="p-3">Asal Toko</th>
+                        <th class="p-3">Kategori</th>
+                        <th class="p-3">Keterangan Biaya / Kebutuhan</th>
+                        <th class="p-3 text-center">Waktu Transaksi</th>
+                        <th class="p-3 text-right">Nominal Keluar</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <% if (expenseLogs.length === 0) { %>
+                        <tr>
+                            <td colspan="5" class="p-4 text-center text-slate-500 italic">Belum ada data pengeluaran operasional kas tercatat.</td>
+                        </tr>
+                    <% } else { %>
+                        <% expenseLogs.forEach(log => { %>
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-3 font-bold text-slate-500 font-outfit"><%= log.branch_name %></td>
+                                <td class="p-3">
+                                    <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20 uppercase tracking-wider font-outfit">
+                                        <%= log.category %>
+                                    </span>
+                                </td>
+                                <td class="p-3 text-slate-500 font-medium"><%= log.description %></td>
+                                <td class="p-3 text-center text-slate-400 font-medium"><%= new Date(log.expense_date).toLocaleString('id-ID') %></td>
+                                <td class="p-3 text-right">
+                                    <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-black tracking-wider bg-rose-500/10 text-rose-600 border border-rose-500/20 uppercase font-outfit">
+                                        - Rp <%= parseFloat(log.amount).toLocaleString('id-ID') %>
+                                    </span>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Invoice/Receipt Modal (White Clay Modal Overlay) -->
+<div id="invoiceModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4 print:p-0 print:bg-white print:relative print:z-0">
+    <div class="clay-card max-w-sm w-full p-6 space-y-4 relative overflow-hidden print:bg-white print:text-black print:shadow-none print:border-none print:max-w-none print:w-full print:p-0 print:text-xs">
+        
+        <div class="text-center pb-4 border-b-2 border-slate-100 print:border-black/10">
+            <h4 class="text-sm font-black tracking-widest text-slate-800 print:text-black font-outfit uppercase">Nota Penjualan iPhone</h4>
+            <p class="text-[10px] text-slate-500 print:text-slate-500 font-bold mt-0.5" id="invBranchName"></p>
+            <p class="text-[9px] text-slate-400" id="invDate"></p>
+        </div>
+        
+        <div class="space-y-2 text-[10px] py-2">
+            <div class="flex justify-between">
+                <span class="text-slate-400 print:text-slate-500 font-medium">Nota Ref ID:</span>
+                <span class="font-mono text-slate-800 print:text-black font-bold" id="invId"></span>
+            </div>
+            <div class="flex justify-between border-t border-slate-100 print:border-black/5 pt-2">
+                <span class="text-slate-400 print:text-slate-500 font-medium">Unit Deskripsi:</span>
+                <span class="font-bold text-slate-800 print:text-black font-outfit" id="invModel"></span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-slate-400 print:text-slate-500 font-medium">Kuantitas:</span>
+                <span class="font-black text-sky-600 print:text-blue-600" id="invQty"></span>
+            </div>
+            <div class="flex justify-between border-t border-slate-100 print:border-black/5 pt-2">
+                <span class="text-slate-400 print:text-slate-500 font-medium">Harga Satuan:</span>
+                <span class="font-bold text-slate-600 print:text-slate-700" id="invPrice"></span>
+            </div>
+            <div class="flex justify-between border-t border-slate-100 print:border-black/5 pt-2">
+                <span class="text-slate-400 print:text-slate-500 font-medium">DPP (Dasar Pengenaan Pajak):</span>
+                <span class="font-bold text-slate-600 print:text-slate-700" id="invDpp"></span>
+            </div>
+            <div class="flex justify-between border-t border-slate-100 print:border-black/5 pt-2">
+                <span class="text-slate-400 print:text-slate-500 font-medium">PPN 11%:</span>
+                <span class="font-bold text-slate-600 print:text-slate-700" id="invTax"></span>
+            </div>
+            <div class="flex justify-between text-xs border-t-2 border-slate-100 print:border-black/10 pt-2 font-bold">
+                <span class="text-slate-800 print:text-black">Total Transaksi (Net):</span>
+                <span class="text-emerald-600 print:text-emerald-600 font-black text-sm" id="invTotal"></span>
+            </div>
+        </div>
+        
+        <div class="text-center text-[9px] text-slate-400 pt-3 border-t border-slate-100 print:border-black/5 font-bold">
+            <p>Terima kasih atas kepercayaan Anda!</p>
+            <p class="mt-0.5 uppercase tracking-widest font-black text-[8px] text-slate-400 print:text-slate-600 font-outfit">iFinance Pro Enterprise</p>
+        </div>
+        
+        <!-- Controls -->
+        <div class="flex justify-end gap-2 pt-2 print:hidden">
+            <button onclick="closeInvoice()" class="bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold px-3.5 py-2 rounded-xl cursor-pointer hover:bg-slate-200 transition">Tutup</button>
+            <button onclick="window.print()" class="clay-btn clay-blue text-[10px] px-3.5 py-2 flex items-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Cetak Nota
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling for Printing Receipts */
+    @media print {
+        body * {
+            visibility: hidden;
+            background: none !important;
+            color: black !important;
+        }
+        #invoiceModal, #invoiceModal * {
+            visibility: visible;
+        }
+        #invoiceModal {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            background: white !important;
+        }
+        #invoiceModal .clay-card {
+            background: white !important;
+            border: none !important;
+            color: black !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+    }
+</style>
+
+<script>
+    function openInvoice(button) {
+        const id = button.getAttribute('data-id');
+        const branch = button.getAttribute('data-branch');
+        const model = button.getAttribute('data-model');
+        const qty = parseInt(button.getAttribute('data-qty'));
+        const total = parseFloat(button.getAttribute('data-total'));
+        let tax = parseFloat(button.getAttribute('data-tax')) || 0;
+        const date = button.getAttribute('data-date');
+        
+        // If tax is 0 and total is not 0 (e.g. for legacy entries), calculate 11% inclusive fallback
+        if (tax === 0 && total !== 0) {
+            tax = total - (total / 1.11);
+        }
+        
+        const dpp = total - tax;
+        const price = total / qty;
+        
+        // Check if this is a refund invoice (has negative total)
+        const isRefund = total < 0;
+        const displayId = isRefund ? `#REF-IFN-${id}` : `#PO-IFN-${id}`;
+        
+        document.getElementById('invId').innerText = displayId;
+        document.getElementById('invBranchName').innerText = branch;
+        document.getElementById('invModel').innerText = model;
+        document.getElementById('invQty').innerText = `${qty} Unit`;
+        document.getElementById('invPrice').innerText = `Rp ${price.toLocaleString('id-ID')}`;
+        document.getElementById('invDpp').innerText = `Rp ${dpp.toLocaleString('id-ID', {maximumFractionDigits: 2})}`;
+        document.getElementById('invTax').innerText = `Rp ${tax.toLocaleString('id-ID', {maximumFractionDigits: 2})}`;
+        document.getElementById('invTotal').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        document.getElementById('invDate').innerText = date;
+        
+        document.getElementById('invoiceModal').classList.remove('hidden');
+    }
+    
+    function closeInvoice() {
+        document.getElementById('invoiceModal').classList.add('hidden');
+    }
+</script>
+
+<%- include('layouts/footer') %>

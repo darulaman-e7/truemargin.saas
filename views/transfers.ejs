@@ -1,0 +1,159 @@
+<%- include('layouts/header') %>
+
+<!-- Page Title -->
+<div class="mb-8 relative z-10">
+    <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-100 text-purple-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+            Transfer Stok
+        </span>
+    </div>
+    <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Transfer Stok Antar Cabang</h2>
+    <p class="text-xs text-slate-400 mt-1.5 font-medium">Pindahkan unit barang dagangan iPhone dari satu cabang ritel ke cabang ritel lainnya untuk penyeimbangan stok.</p>
+</div>
+
+<!-- Forms & Table Section -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
+    
+    <!-- Initiate Stock Transfer Form -->
+    <div class="clay-card rounded-3xl p-6 h-fit">
+        <h3 class="text-xs font-bold mb-5 text-purple-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            Kirim Transfer Barang
+        </h3>
+        
+        <% if (products.length === 0 || branches.length < 2) { %>
+            <div class="bg-amber-500/10 border border-amber-500/20 text-amber-600 p-6 rounded-2xl text-center text-xs">
+                <p class="font-bold mb-1">Transfer Stok Belum Dapat Diproses</p>
+                <p class="text-[10px] text-slate-500 font-medium">Dibutuhkan minimal 2 Cabang terdaftar dan 1 Produk iPhone di gudang untuk melakukan transfer stok.</p>
+            </div>
+        <% } else { %>
+            <form action="/finance/transfers/add" method="POST" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Pilih Unit iPhone Cabang Asal</label>
+                    <select name="product_id" required class="w-full p-3 clay-input cursor-pointer">
+                        <% products.forEach(prod => { %>
+                            <option value="<%= prod.id %>">
+                                <%= prod.model_name %> - <%= prod.variant %> (Stok: <%= prod.stock %> | Cabang: <%= prod.branch_name || 'Aktif' %>)
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- From Branch -->
+                <% if (user.role === 'owner') { %>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1 pl-1 uppercase tracking-wider text-[10px]">Dari Cabang Asal</label>
+                        <select name="from_branch_id" required class="w-full p-3 clay-input cursor-pointer">
+                            <% branches.forEach(branch => { %>
+                                <option value="<%= branch.id %>"><%= branch.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                <% } else { %>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1 pl-1 uppercase tracking-wider text-[10px]">Dari Cabang Asal</label>
+                        <input type="text" readonly value="<%= branches.find(b => b.id === user.branchId) ? branches.find(b => b.id === user.branchId).name : 'Cabang Saya' %>" class="w-full p-3 clay-input text-xs font-medium text-slate-500 bg-slate-50 border-slate-100 cursor-not-allowed">
+                        <input type="hidden" name="from_branch_id" value="<%= user.branchId %>">
+                    </div>
+                <% } %>
+
+                <!-- To Branch -->
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1 uppercase tracking-wider text-[10px]">Kirim Ke Cabang Tujuan</label>
+                    <select name="to_branch_id" required class="w-full p-3 clay-input cursor-pointer">
+                        <% branches.forEach(branch => { %>
+                            <% if (user.role === 'owner' || branch.id !== user.branchId) { %>
+                                <option value="<%= branch.id %>"><%= branch.name %></option>
+                            <% } %>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1 uppercase tracking-wider text-[10px]">Jumlah Unit Ditransfer (Qty)</label>
+                    <input type="number" name="quantity" min="1" placeholder="1" required class="w-full p-3.5 clay-input text-xs">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 clay-btn clay-purple text-xs uppercase tracking-wider mt-4">Kirim Transfer Stok</button>
+            </form>
+        <% } %>
+    </div>
+
+    <!-- Transfers Logs Table -->
+    <div class="lg:col-span-2 clay-card rounded-3xl p-6">
+        <h3 class="text-xs font-bold mb-4 text-purple-600 uppercase tracking-wider font-outfit">Log Transaksi Transfer Stok</h3>
+        <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-white sticky top-0 text-slate-400 z-10 font-outfit border-b-2 border-slate-100">
+                    <tr>
+                        <th class="p-3 pl-2">Waktu Transfer</th>
+                        <th class="p-3">Keterangan iPhone</th>
+                        <th class="p-3">Dari Cabang</th>
+                        <th class="p-3">Ke Cabang</th>
+                        <th class="p-3 text-center">Volume</th>
+                        <th class="p-3 text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <% if (transfers.length === 0) { %>
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-slate-500 italic">Belum ada riwayat transfer stok terdaftar.</td>
+                        </tr>
+                    <% } else { %>
+                        <% transfers.forEach(t => { %>
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 pl-2 text-slate-400 font-medium"><%= new Date(t.transfer_date).toLocaleString('id-ID') %></td>
+                                <td class="py-3.5 font-bold text-slate-800 font-outfit"><%= t.model_name %> <span class="text-slate-400 font-normal text-[10px] ml-1">(<%= t.variant %>)</span></td>
+                                <td class="py-3.5 text-slate-500 font-medium"><%= t.from_branch_name %></td>
+                                <td class="py-3.5 text-slate-500 font-medium"><%= t.to_branch_name %></td>
+                                <td class="py-3.5 text-center font-black text-sky-600"><%= t.quantity %> Unit</td>
+                                <td class="py-3.5 text-center">
+                                    <% if (t.status === 'In Transit') { %>
+                                        <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                            <% if (user.role === 'owner' || parseInt(t.to_branch_id) === parseInt(user.branchId)) { %>
+                                                <form action="/finance/transfers/approve" method="POST" class="inline">
+                                                    <input type="hidden" name="id" value="<%= t.id %>">
+                                                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1 rounded-lg border border-amber-600 transition text-[9px] cursor-pointer font-outfit uppercase">
+                                                        Terima Barang
+                                                    </button>
+                                                </form>
+                                                <form action="/finance/transfers/<%= t.id %>/reject" method="POST" class="inline" onsubmit="return confirm('Tolak transfer ini? Stok akan dikembalikan ke cabang asal.')">
+                                                    <input type="hidden" name="id" value="<%= t.id %>">
+                                                    <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white font-bold px-2.5 py-1 rounded-lg border border-rose-600 transition text-[9px] cursor-pointer font-outfit uppercase">
+                                                        Tolak
+                                                    </button>
+                                                </form>
+                                            <% } %>
+                                            <% if (user.role === 'owner' || parseInt(t.from_branch_id) === parseInt(user.branchId)) { %>
+                                                <form action="/finance/transfers/<%= t.id %>/cancel" method="POST" class="inline" onsubmit="return confirm('Batalkan transfer ini? Stok akan dikembalikan ke cabang asal.')">
+                                                    <input type="hidden" name="id" value="<%= t.id %>">
+                                                    <button type="submit" class="bg-slate-500 hover:bg-slate-600 text-white font-bold px-2.5 py-1 rounded-lg border border-slate-600 transition text-[9px] cursor-pointer font-outfit uppercase">
+                                                        Batalkan
+                                                    </button>
+                                                </form>
+                                            <% } %>
+                                            <% if (user.role !== 'owner' && parseInt(t.to_branch_id) !== parseInt(user.branchId) && parseInt(t.from_branch_id) !== parseInt(user.branchId)) { %>
+                                                <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 uppercase tracking-wider font-outfit animate-pulse">
+                                                    In Transit
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                    <% } else { %>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 uppercase tracking-wider font-outfit">
+                                            <%= t.status %>
+                                        </span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>

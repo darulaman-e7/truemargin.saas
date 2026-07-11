@@ -1,0 +1,100 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                Helpdesk
+            </span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Tiket Dukungan Klien</h2>
+        <p class="text-xs text-slate-400 mt-1.5 font-medium">Kelola dan respon keluhan teknis dari para pemilik ruko secara cepat & profesional.</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <span class="px-3 py-1.5 bg-white/80 rounded-xl border border-slate-100 text-[9px] font-black text-slate-500 font-outfit shadow-sm">
+            <%= tickets.filter(t => t.status === 'open').length %> tiket terbuka
+        </span>
+        <span class="px-3 py-1.5 bg-emerald-50 rounded-xl border border-emerald-100 text-[9px] font-black text-emerald-600 font-outfit shadow-sm">
+            <%= tickets.filter(t => t.status === 'resolved').length %> selesai
+        </span>
+    </div>
+</div>
+
+<div class="space-y-5">
+    <% if (tickets.length === 0) { %>
+        <div class="clay-card rounded-3xl p-16 flex flex-col items-center gap-4 text-slate-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-14 h-14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+            <div class="text-center">
+                <p class="text-sm font-black text-slate-400">Inbox kosong</p>
+                <p class="text-xs text-slate-300 mt-1">Tidak ada tiket bantuan masuk saat ini.</p>
+            </div>
+        </div>
+    <% } else { %>
+        <% tickets.forEach(t => { %>
+            <div class="clay-card rounded-3xl p-6 transition-all duration-200 <%= t.status === 'open' ? 'border-l-4 border-l-rose-400' : '' %>">
+                
+                <!-- Ticket Header -->
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-2xl <%= t.status === 'open' ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600' %> flex items-center justify-center shrink-0 font-black text-sm font-outfit border <%= t.status === 'open' ? 'border-rose-200' : 'border-emerald-200' %>">
+                            <%= t.user_name.charAt(0).toUpperCase() %>
+                        </div>
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2 mb-1">
+                                <span class="text-[9px] font-black text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-lg font-outfit uppercase tracking-wide"><%= t.company_name || 'Tenant' %></span>
+                                <span class="text-[9px] text-slate-400 font-medium">oleh <strong class="text-slate-600"><%= t.user_name %></strong></span>
+                            </div>
+                            <h4 class="font-extrabold text-slate-800 font-outfit text-base leading-tight"><%= t.subject %></h4>
+                            <p class="text-[9px] text-slate-400 font-medium mt-1"><%= new Date(t.created_at).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) %></p>
+                        </div>
+                    </div>
+                    <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[8.5px] font-black uppercase tracking-wider font-outfit <%= t.status === 'resolved' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-rose-50 text-rose-600 border border-rose-200' %>">
+                        <% if (t.status === 'open') { %>
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                        <% } else { %>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <% } %>
+                        <%= t.status === 'resolved' ? 'SELESAI' : 'OPEN' %>
+                    </span>
+                </div>
+
+                <!-- Ticket Message -->
+                <div class="mb-5">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-wider mb-2">Isi Laporan Masalah</p>
+                    <div class="text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100 leading-relaxed font-medium whitespace-pre-wrap"><%= t.message %></div>
+                </div>
+
+                <!-- Reply or Resolved Display -->
+                <% if (t.status === 'resolved') { %>
+                    <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
+                        <p class="text-[9px] font-black text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            Balasan Super Admin
+                        </p>
+                        <p class="text-xs text-slate-700 italic leading-relaxed"><%= t.reply_message %></p>
+                        <p class="text-[9px] text-emerald-500 font-bold mt-3">Diselesaikan pada: <%= new Date(t.replied_at).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) %></p>
+                    </div>
+                <% } else { %>
+                    <form action="/super-admin/tickets/reply" method="POST" class="mt-2 space-y-3">
+                        <input type="hidden" name="id" value="<%= t.id %>">
+                        <div>
+                            <label class="block text-[9px] text-slate-500 uppercase tracking-wider mb-1.5 font-black">Tulis Balasan & Selesaikan Tiket</label>
+                            <textarea name="reply_message" required rows="3" placeholder="Tulis solusi atau instruksi teknis di sini..." class="w-full p-3.5 rounded-2xl clay-input text-xs resize-none"></textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="cursor-pointer inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black px-5 py-2.5 rounded-xl transition-all text-[9px] uppercase font-outfit tracking-wider shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                Kirim Balasan & Tutup Tiket
+                            </button>
+                        </div>
+                    </form>
+                <% } %>
+
+            </div>
+        <% }) %>
+    <% } %>
+</div>
+
+<%- include('../layouts/footer') %>

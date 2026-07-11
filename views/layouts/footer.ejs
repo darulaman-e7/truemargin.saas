@@ -1,0 +1,369 @@
+    </main>
+
+    <!-- Professional Footer -->
+    <footer class="relative z-10 w-full text-center py-6 mt-12 border-t border-slate-100">
+        <p class="text-xs text-slate-400 font-medium tracking-wide">&copy; 2026 <span class="font-bold text-slate-600 font-outfit">TrueMargin Enterprise</span> &middot; Multi-Branch Retail Management.</p>
+        <span class="text-[9px] text-slate-300 block mt-1 tracking-widest uppercase font-bold font-outfit">Version 2.0.0 White Professional Edition</span>
+    </footer>
+    
+    </div> <!-- Close right-side vertical flex wrapper -->
+
+    <!-- Welcome Notification Modal (Claymorphism Root Overlay) -->
+    <% if (typeof showWelcome !== 'undefined' && showWelcome && typeof user !== 'undefined' && user) { %>
+        <!-- Blur stylesheet helper for blinking animations -->
+        <style>
+            @keyframes slimeBlink {
+                0%, 90%, 100% { transform: scaleY(1); }
+                95% { transform: scaleY(0.05); }
+            }
+            .slime-eye-blink {
+                transform-origin: 45px 50px;
+                animation: slimeBlink 4.5s infinite ease-in-out;
+            }
+            .slime-eye-blink-right {
+                transform-origin: 115px 50px;
+                animation: slimeBlink 4.5s infinite ease-in-out;
+            }
+        </style>
+
+        <div id="welcomeModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+            <!-- White Clay welcome container -->
+            <div class="max-w-md w-full p-8 clay-card text-center relative overflow-hidden transition-all duration-300">
+                <div class="relative z-10 space-y-6">
+                    
+                    <!-- Brand Logo TrueMargin -->
+                    <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                        <!-- Multi-layer glow -->
+                        <div class="absolute w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl animate-pulse"></div>
+                        <img src="/logoweb.png" alt="TrueMargin Logo" class="relative z-10 w-24 h-24 object-contain filter drop-shadow-[0_8px_16px_rgba(99,102,241,0.12)]">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h3 class="text-2xl font-black text-slate-800 tracking-wide font-outfit">Selamat Datang!</h3>
+                        <p class="text-xs font-bold text-sky-600 tracking-wider uppercase"><%= user.name %></p>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Anda telah masuk ke sistem manajemen keuangan <span class="font-bold text-slate-700">TrueMargin</span> dengan otorisasi 
+                        <span class="inline-block px-2 py-0.5 rounded-lg text-[9px] font-bold bg-sky-100 text-sky-600 border border-sky-200 uppercase tracking-wider font-outfit"><%= user.role %></span>.
+                    </p>
+
+                    <div class="bg-slate-50 border-2 border-white p-4 rounded-2xl text-left text-[11px] text-slate-500 space-y-2">
+                        <% if (user.role === 'owner') { %>
+                            <div class="flex items-start gap-2">
+                                <span class="text-sky-500 mt-0.5">&bull;</span>
+                                <span>Akses global ke seluruh data finansial cabang toko.</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="text-sky-500 mt-0.5">&bull;</span>
+                                <span>Kelola pendaftaran outlet ruko dan status gaji karyawan.</span>
+                            </div>
+                        <% } else { %>
+                            <div class="flex items-start gap-2">
+                                <span class="text-sky-500 mt-0.5">&bull;</span>
+                                <span>Akses transaksi kasir dan pengelolaan gudang cabang Anda.</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="text-sky-500 mt-0.5">&bull;</span>
+                                <span>Segera catat penjualan secara disiplin dan teliti.</span>
+                            </div>
+                        <% } %>
+                    </div>
+
+
+                    <button id="welcomeCloseBtn" class="w-full py-3.5 clay-btn clay-blue text-xs uppercase tracking-wider">
+                        Mulai Bekerja
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tour Offer Modal (Claymorphism Onboarding Step 2) -->
+        <div id="tourOfferModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-[100] p-4">
+            <div class="max-w-md w-full p-8 clay-card relative overflow-hidden transition-all duration-300">
+                <!-- Decorative Glow blobs -->
+                <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-500/10 to-transparent rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-gradient-to-tr from-violet-500/10 to-transparent rounded-full blur-2xl"></div>
+
+                <div class="relative z-10 space-y-6 text-center">
+                    <!-- Brand Logo TrueMargin -->
+                    <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+                        <!-- Multi-layer glow -->
+                        <div class="absolute w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl animate-pulse"></div>
+                        <img src="/logoweb.png" alt="TrueMargin Logo" class="relative z-10 w-20 h-20 object-contain filter drop-shadow-[0_8px_16px_rgba(99,102,241,0.12)]">
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="text-xl font-black text-slate-800 tracking-tight font-outfit">Panduan Interaktif 🚀</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
+                            Ingin melihat panduan singkat mengenai fitur-fitur utama di dasbor Anda agar pekerjaan menjadi lebih efisien?
+                        </p>
+                    </div>
+
+                    <!-- Feature bullets -->
+                    <div class="bg-slate-50/70 border border-slate-100/50 rounded-2xl p-4 text-left text-xs space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-[10px] font-bold">✓</span>
+                            <span class="text-slate-600 font-semibold">Tur navigasi menu otomatis di sidebar</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-[10px] font-bold">✓</span>
+                            <span class="text-slate-600 font-semibold">Pengenalan batasan & fungsi masing-masing menu</span>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                        <button id="startTourBtnNow" class="flex-1 py-3.5 text-white font-black rounded-2xl transition-all text-xs uppercase tracking-wider shadow-lg shadow-indigo-500/20 cursor-pointer" style="background: linear-gradient(135deg, #4f46e5, #6366f1) !important; color: #ffffff !important;">
+                            Mulai Panduan ⚡
+                        </button>
+                        <button id="skipTourBtnNow" class="py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 font-bold rounded-2xl transition-all text-xs uppercase tracking-wider cursor-pointer">
+                            Lewati
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes welcomeFadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes welcomeSlideUp {
+                from { opacity: 0; transform: translateY(24px) scale(0.96); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes welcomeFadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+            #welcomeModal, #tourOfferModal {
+                animation: welcomeFadeIn 0.35s ease-out;
+            }
+            #welcomeModal > div, #tourOfferModal > div {
+                animation: welcomeSlideUp 0.4s ease-out;
+            }
+            #welcomeModal.closing, #tourOfferModal.closing {
+                animation: welcomeFadeOut 0.3s ease-in forwards;
+                pointer-events: none;
+            }
+        </style>
+        <script>
+            function closeWelcome(callback) {
+                var modal = document.getElementById('welcomeModal');
+                if (!modal) { if (callback) callback(); return; }
+                modal.classList.add('closing');
+                setTimeout(function() {
+                    modal.style.display = 'none';
+                    modal.remove();
+                    if (callback) callback();
+                }, 300);
+            }
+
+            function closeTourOffer(callback) {
+                var modal = document.getElementById('tourOfferModal');
+                if (!modal) { if (callback) callback(); return; }
+                modal.classList.add('closing');
+                setTimeout(function() {
+                    modal.style.display = 'none';
+                    modal.remove();
+                    if (callback) callback();
+                }, 300);
+            }
+
+            function showTourOffer() {
+                var modal = document.getElementById('tourOfferModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                }
+            }
+        </script>
+    <% } %>
+
+    <!-- Onboarding tour: auto-trigger once per user (cookie-gated), skipped during impersonation -->
+    <% if (typeof user !== 'undefined' && user) { %>
+    <script src="/js/guide-tour.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var isImpersonating = <%- JSON.stringify(!!user.isImpersonating) %>;
+            if (isImpersonating) return;
+
+            var userId = <%- JSON.stringify(user.id) %>;
+            var userRole = <%- JSON.stringify(user.role) %>;
+            var menuItems = <%- JSON.stringify(typeof roleMenuItems !== 'undefined' ? roleMenuItems : []) %>;
+            var cookieName = 'guide_tour_seen_' + userId;
+            var alreadySeen = document.cookie.split('; ').some(function (c) {
+                return c.indexOf(cookieName + '=') === 0;
+            });
+
+            function markSeen() {
+                document.cookie = cookieName + '=1; max-age=31536000; path=/';
+            }
+
+
+
+            var welcomeCloseBtn = document.getElementById('welcomeCloseBtn');
+            var tourOfferModal = document.getElementById('tourOfferModal');
+
+            if (welcomeCloseBtn && tourOfferModal) {
+                // Klik "Mulai Bekerja" -> Menampilkan penawaran panduan
+                welcomeCloseBtn.addEventListener('click', function(e) {
+                    e.stopImmediatePropagation();
+                    closeWelcome(function() {
+                        showTourOffer();
+                    });
+                }, true);
+
+                // Tombol "Mulai Panduan" -> Langsung Redirect fisik ke halaman panduan /panduan
+                var startTourBtnNow = document.getElementById('startTourBtnNow');
+                if (startTourBtnNow) {
+                    startTourBtnNow.addEventListener('click', function() {
+                        markSeen(); // Tandai tutorial seen agar modal ini tidak muncul terus-menerus
+                        closeTourOffer(function() {
+                            window.location.href = '/panduan';
+                        });
+                    });
+                }
+
+                // Tombol "Lewati"
+                var skipTourBtnNow = document.getElementById('skipTourBtnNow');
+                if (skipTourBtnNow) {
+                    skipTourBtnNow.addEventListener('click', function() {
+                        closeTourOffer(markSeen);
+                    });
+                }
+            }
+        });
+    </script>
+    <% } %>
+
+    <!-- Premium custom style for Driver.js Popover -->
+    <style>
+        .driver-popover.premium-tour-popover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.6) !important;
+            box-shadow: 
+                0 20px 40px -15px rgba(15, 23, 42, 0.25),
+                0 0 0 1px rgba(15, 23, 42, 0.05),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.8) !important;
+            border-radius: 24px !important;
+            padding: 22px !important;
+            max-width: 320px !important;
+            font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif !important;
+            border-top: 4px solid #4f46e5 !important; /* Top accent color */
+            z-index: 100000000 !important; /* Memastikan popover selalu berada di atas overlay gelap */
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-arrow {
+            display: none !important; /* Hide default arrow for cleaner float style */
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-title {
+            font-family: 'Outfit', sans-serif !important;
+            font-size: 15px !important;
+            font-weight: 900 !important;
+            color: #0f172a !important;
+            letter-spacing: -0.02em !important;
+            margin-bottom: 6px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-description {
+            font-size: 11.5px !important;
+            line-height: 1.6 !important;
+            color: #475569 !important;
+            font-weight: 500 !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-footer {
+            margin-top: 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            border-top: 1px solid rgba(241, 245, 249, 0.9) !important;
+            padding-top: 12px !important;
+            gap: 8px !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-progress-text {
+            font-size: 9.5px !important;
+            font-weight: 800 !important;
+            color: #94a3b8 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            font-family: 'Outfit', sans-serif !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-prev-btn,
+        .driver-popover.premium-tour-popover .driver-popover-next-btn {
+            border: none !important;
+            outline: none !important;
+            padding: 7.5px 15px !important;
+            border-radius: 12px !important;
+            font-size: 10px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.025em !important;
+            font-family: 'Outfit', sans-serif !important;
+            transition: all 0.2s ease !important;
+            cursor: pointer !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-prev-btn {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+        }
+        .driver-popover.premium-tour-popover .driver-popover-prev-btn:hover {
+            background: #e2e8f0 !important;
+            color: #1e293b !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-next-btn {
+            background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2) !important;
+        }
+        .driver-popover.premium-tour-popover .driver-popover-next-btn:hover {
+            transform: translateY(-1px) !important;
+            box-shadow: 0 6px 14px rgba(99, 102, 241, 0.3) !important;
+        }
+
+        .driver-popover.premium-tour-popover .driver-popover-close-btn {
+            color: #94a3b8 !important;
+            transition: color 0.2s ease !important;
+        }
+        .driver-popover.premium-tour-popover .driver-popover-close-btn:hover {
+            color: #475569 !important;
+        }
+    </style>
+
+    <!-- Toggle sidebar script on mobile devices -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const sidebarDrawer = document.getElementById('sidebarDrawer');
+            const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+            if (hamburgerBtn && sidebarDrawer && drawerBackdrop) {
+                hamburgerBtn.addEventListener('click', () => {
+                    sidebarDrawer.classList.remove('-translate-x-full');
+                    drawerBackdrop.classList.remove('hidden');
+                });
+                
+                drawerBackdrop.addEventListener('click', () => {
+                    sidebarDrawer.classList.add('-translate-x-full');
+                    drawerBackdrop.classList.add('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<%- include('layouts/header') %>
+
+<!-- Page Title -->
+<div class="mb-8 relative z-10">
+    <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-13V7l8-4m-8 4L4 7m8 4v10M4 7v10l8 4" /></svg>
+            Inventaris
+        </span>
+    </div>
+    <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Pusat Logistik &amp; Inventaris</h2>
+    <p class="text-xs text-slate-400 mt-1.5 font-medium">Daftarkan inventaris pasokan barang masuk dan kelola pos pengeluaran biaya operasional ritel.</p>
+</div>
+
+<% if (can('finance.manage')) { %>
+<!-- Grid Forms -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12 relative z-10">
+    
+    <!-- Input Product Form -->
+    <div class="clay-card p-6">
+        <h3 class="text-xs font-bold mb-5 text-blue-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m-8-4V17l8 4m0-13V7l8-4m-8 4L4 7m8 4v10M4 7v10l8 4" /></svg>
+            Pasok Stok iPhone Baru
+        </h3>
+        
+        <% if (branches.length === 0) { %>
+            <div class="bg-amber-500/10 border border-amber-500/20 text-amber-600 p-4 rounded-xl text-center text-xs">
+                <p class="font-bold mb-1">Daftarkan Cabang Terlebih Dahulu</p>
+                <p class="text-[10px] text-slate-500">Untuk memasok produk, ruko cabang harus terdaftar di sistem.</p>
+                <a href="/branches" class="inline-block mt-3 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition duration-200">Kelola Cabang</a>
+            </div>
+        <% } else { %>
+            <form action="/finance/product/add" method="POST" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Pilih Cabang Penempatan</label>
+                    <% if (user.role === 'owner') { %>
+                        <select name="branch_id" required class="w-full p-3 clay-input cursor-pointer">
+                            <% branches.forEach(branch => { %>
+                                <option value="<%= branch.id %>"><%= branch.name %></option>
+                            <% }) %>
+                        </select>
+                    <% } else { %>
+                        <input type="text" readonly value="<%= branches[0] ? branches[0].name : '' %>" class="w-full p-3.5 clay-input text-xs bg-slate-100/80 text-slate-500 font-semibold cursor-not-allowed">
+                        <input type="hidden" name="branch_id" value="<%= user.branchId %>">
+                    <% } %>
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Model iPhone</label>
+                    <input type="text" name="model_name" placeholder="Contoh: iPhone 15 Pro Max" required class="w-full p-3.5 clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Varian & Warna</label>
+                    <input type="text" name="variant" placeholder="Contoh: 512GB Natural Titanium" class="w-full p-3.5 clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Kategori</label>
+                    <input type="text" name="category" list="category-list" placeholder="Handphone" value="Handphone" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    <datalist id="category-list">
+                        <% categoryList.forEach(cat => { %>
+                            <option value="<%= cat %>">
+                        <% }) %>
+                    </datalist>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Harga Modal (Rp)</label>
+                        <input type="number" name="cost_price" placeholder="18000000" required class="w-full p-3.5 clay-input text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Harga Jual (Rp)</label>
+                        <input type="number" name="selling_price" placeholder="22500000" required class="w-full p-3.5 clay-input text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Jumlah Unit Pasokan</label>
+                    <input type="number" name="stock" min="1" placeholder="5" required class="w-full p-3.5 clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Stok Minimum</label>
+                    <input type="number" name="min_stock" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                </div>
+                <div class="flex items-center gap-2">
+                    <% if (planTier === 'enterprise' || user.role === 'super_admin') { %>
+                        <input type="checkbox" name="tracks_imei" id="tracks_imei_add" class="rounded border-slate-300">
+                        <label for="tracks_imei_add" class="text-xs font-semibold text-slate-500">Lacak per Unit dengan IMEI</label>
+                    <% } else { %>
+                        <input type="checkbox" disabled class="rounded border-slate-300">
+                        <label class="text-xs font-semibold text-slate-400">Lacak per Unit dengan IMEI (Upgrade ke Enterprise)</label>
+                    <% } %>
+                </div>
+                <button type="submit" class="w-full py-3.5 clay-btn clay-blue text-xs uppercase tracking-wider mt-4">Daftarkan ke Gudang</button>
+            </form>
+        <% } %>
+    </div>
+
+    <!-- Input Expense Form -->
+    <div class="clay-card p-6">
+        <h3 class="text-xs font-bold mb-5 text-rose-600 flex items-center gap-2 font-outfit uppercase tracking-wider">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Biaya Operasional Toko
+        </h3>
+        
+        <% if (branches.length === 0) { %>
+            <div class="bg-amber-500/10 border border-amber-500/20 text-amber-600 p-4 rounded-xl text-center text-xs">
+                <p class="font-bold mb-1">Daftarkan Cabang Terlebih Dahulu</p>
+                <p class="text-[10px] text-slate-500">Untuk mencatat pengeluaran, ruko cabang harus terdaftar di sistem.</p>
+                <a href="/branches" class="inline-block mt-3 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg transition duration-200">Kelola Cabang</a>
+            </div>
+        <% } else { %>
+            <form action="/finance/expense" method="POST" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Cabang Penanggung Jawab</label>
+                    <% if (user.role === 'owner') { %>
+                        <select name="branch_id" required class="w-full p-3 clay-input cursor-pointer">
+                            <% branches.forEach(branch => { %>
+                                <option value="<%= branch.id %>"><%= branch.name %></option>
+                            <% }) %>
+                        </select>
+                    <% } else { %>
+                        <input type="text" readonly value="<%= branches[0] ? branches[0].name : '' %>" class="w-full p-3.5 clay-input text-xs bg-slate-100/80 text-slate-500 font-semibold cursor-not-allowed">
+                        <input type="hidden" name="branch_id" value="<%= user.branchId %>">
+                    <% } %>
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Kategori Pengeluaran</label>
+                    <select name="category" required class="w-full p-3 clay-input cursor-pointer">
+                        <option value="inventaris">Inventaris Fisik (Display, Meja, iMac Kasir)</option>
+                        <option value="operasional">Operasional Bulanan (Listrik, Internet, Sewa Ruko)</option>
+                        <option value="lainnya">Lain-lain</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Nominal Biaya (Rp)</label>
+                    <input type="number" name="amount" placeholder="2000000" required class="w-full p-3.5 clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Deskripsi Kebutuhan</label>
+                    <textarea name="description" rows="3" placeholder="Detail pengeluaran..." required class="w-full p-3.5 clay-input text-xs"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3.5 clay-btn clay-rose text-xs uppercase tracking-wider mt-4">Catat Pengeluaran Kas</button>
+            </form>
+        <% } %>
+    </div>
+</div>
+<% } %>
+
+<!-- Tables Inventory & Expenses -->
+<div class="grid grid-cols-1 gap-8 relative z-10">
+    
+    <!-- Inventory Table -->
+    <div class="clay-card p-6">
+        <h3 class="text-xs font-bold mb-4 text-blue-600 uppercase tracking-wider font-outfit">Inventaris Produk Gudang</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b-2 border-slate-100 text-slate-400 font-outfit">
+                        <th class="pb-3 pl-2">Model iPhone</th>
+                        <th class="pb-3">Kategori</th>
+                        <th class="pb-3">Varian & Warna</th>
+                        <% if (can('finance.manage')) { %>
+                            <th class="pb-3 text-right">Harga Modal</th>
+                        <% } %>
+                        <th class="pb-3 text-right">Harga Jual</th>
+                        <th class="pb-3 text-center">Stok</th>
+                        <% if (can('finance.manage')) { %>
+                            <th class="pb-3 text-center">Aksi</th>
+                        <% } %>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <% if (products.length === 0) { %>
+                        <tr><td colspan="7" class="py-6 text-center text-slate-500 italic">Belum ada stok produk terdaftar di gudang cabang ini.</td></tr>
+                    <% } else { %>
+                        <% products.forEach(prod => { %>
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 pl-2 font-bold text-slate-800 font-outfit"><%= prod.model_name %></td>
+                                <td class="py-3.5 text-slate-500 font-medium"><%= prod.category %></td>
+                                <td class="py-3.5 text-slate-500 font-medium"><%= prod.variant %></td>
+                                <% if (can('finance.manage')) { %>
+                                    <td class="py-3.5 text-right font-semibold text-slate-600">Rp <%= parseFloat(prod.cost_price || 0).toLocaleString('id-ID') %></td>
+                                <% } %>
+                                <td class="py-3.5 text-right text-emerald-600 font-bold">Rp <%= parseFloat(prod.selling_price || 0).toLocaleString('id-ID') %></td>
+                                <td class="py-3.5 text-center">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold tracking-wider <%= (prod.min_stock > 0 && prod.stock <= prod.min_stock) ? 'bg-red-500/10 text-red-600 border border-red-500/20' : 'bg-blue-500/10 text-blue-600 border border-blue-500/20' %>">
+                                        <%= prod.stock %> Unit
+                                    </span>
+                                    <% if (prod.min_stock > 0 && prod.stock <= prod.min_stock) { %>
+                                        <span class="block mt-1 inline-block px-2 py-0.5 rounded-lg text-[8px] font-bold tracking-wider bg-red-600 text-white">Stok Menipis</span>
+                                    <% } %>
+                                </td>
+                                <% if (can('finance.manage')) { %>
+                                    <td class="py-3.5 text-center">
+                                        <div class="inline-flex gap-1.5">
+                                            <button data-id="<%= prod.id %>" data-model="<%= prod.model_name %>" data-variant="<%= prod.variant %>" data-cost="<%= prod.cost_price %>" data-sell="<%= prod.selling_price %>" data-stock="<%= prod.stock %>" data-category="<%= prod.category %>" data-tracks-imei="<%= prod.tracks_imei ? '1' : '0' %>" data-min-stock="<%= prod.min_stock %>" onclick="openProductModal(this)" class="bg-blue-500/10 text-blue-600 hover:bg-blue-500 hover:text-white px-2.5 py-1 rounded-lg border border-blue-500/20 transition text-[10px] font-bold cursor-pointer">Ubah</button>
+                                            <a href="/finance/product/delete/<%= prod.id %>" onclick="return confirm('Apakah Anda yakin ingin menghapus produk iPhone ini dari sistem gudang?')" class="bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white px-2.5 py-1 rounded-lg border border-red-500/20 transition text-[10px] font-bold cursor-pointer">Hapus</a>
+                                        </div>
+                                    </td>
+                                <% } %>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <% if (can('finance.manage')) { %>
+    <!-- Expenses Table -->
+    <div class="clay-card p-6">
+        <h3 class="text-xs font-bold mb-4 text-rose-600 uppercase tracking-wider font-outfit">Log Pengeluaran Ruko</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b-2 border-slate-100 text-slate-400 font-outfit">
+                        <th class="pb-3 pl-2">Kategori</th>
+                        <th class="pb-3">Keterangan Pengeluaran</th>
+                        <th class="pb-3 text-right">Nominal</th>
+                        <th class="pb-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <% if (expenseLogs.length === 0) { %>
+                        <tr><td colspan="4" class="py-6 text-center text-slate-500 italic">Belum ada log pengeluaran operasional terdaftar di cabang ini.</td></tr>
+                    <% } else { %>
+                        <% expenseLogs.forEach(exp => { %>
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 pl-2">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-bold tracking-wider bg-rose-500/10 text-rose-600 border border-rose-500/20 uppercase font-outfit">
+                                        <%= exp.category %>
+                                    </span>
+                                </td>
+                                <td class="py-3.5 text-slate-500 max-w-xs truncate font-medium"><%= exp.description %></td>
+                                <td class="py-3.5 text-right text-rose-600 font-bold">Rp <%= parseFloat(exp.amount || 0).toLocaleString('id-ID') %></td>
+                                <td class="py-3.5 text-center">
+                                    <div class="inline-flex gap-1.5">
+                                        <button data-id="<%= exp.id %>" data-category="<%= exp.category %>" data-amount="<%= exp.amount %>" data-description="<%= exp.description %>" onclick="openExpenseModal(this)" class="bg-amber-500/10 text-amber-600 hover:bg-amber-500 hover:text-white px-2.5 py-1 rounded-lg border border-amber-500/20 transition text-[10px] font-bold cursor-pointer">Ubah</button>
+                                        <a href="/finance/expense/delete/<%= exp.id %>" onclick="return confirm('Apakah Anda yakin ingin menghapus catatan pengeluaran kas ini?')" class="bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white px-2.5 py-1 rounded-lg border border-red-500/20 transition text-[10px] font-bold cursor-pointer">Hapus</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <% } %>
+</div>
+
+<!-- Product Modal Update (Clay) -->
+<div id="productModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="clay-card max-w-md w-full p-6 space-y-4 relative overflow-hidden">
+        <h3 class="text-sm font-bold text-blue-600 font-outfit">📝 Perbarui Informasi Unit iPhone</h3>
+        <form action="/finance/product/edit" method="POST" class="space-y-4 text-xs">
+            <input type="hidden" name="id" id="editProductId">
+            <div>
+                <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Model iPhone</label>
+                <input type="text" name="model_name" id="editProductModel" required class="w-full p-3 clay-input">
+            </div>
+            <div>
+                <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Varian & Warna</label>
+                <input type="text" name="variant" id="editProductVariant" class="w-full p-3 clay-input">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Kategori</label>
+                <input type="text" name="category" id="editProductCategory" list="category-list" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Harga Modal (Rp)</label>
+                    <input type="number" name="cost_price" id="editProductCost" required class="w-full p-3 clay-input">
+                </div>
+                <div>
+                    <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Harga Jual (Rp)</label>
+                    <input type="number" name="selling_price" id="editProductSelling" required class="w-full p-3 clay-input">
+                </div>
+            </div>
+            <div>
+                <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Sisa Stok</label>
+                <input type="number" name="stock" id="editProductStock" required class="w-full p-3 clay-input">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Stok Minimum</label>
+                <input type="number" name="min_stock" id="editProductMinStock" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+            </div>
+            <div class="flex items-center gap-2">
+                <% if (planTier === 'enterprise' || user.role === 'super_admin') { %>
+                    <input type="checkbox" name="tracks_imei" id="editProductTracksImei" class="rounded border-slate-300">
+                    <label for="editProductTracksImei" class="text-xs font-semibold text-slate-500">Lacak per Unit dengan IMEI</label>
+                <% } else { %>
+                    <input type="checkbox" disabled class="rounded border-slate-300">
+                    <label class="text-xs font-semibold text-slate-400">Lacak per Unit dengan IMEI (Upgrade ke Enterprise)</label>
+                <% } %>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="closeProductModal()" class="bg-slate-100 border border-slate-200 text-slate-600 font-bold px-4 py-2.5 rounded-xl cursor-pointer">Batal</button>
+                <button type="submit" class="clay-btn clay-blue px-4 py-2.5 rounded-xl">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Expense Modal Update (Clay) -->
+<div id="expenseModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="clay-card max-w-md w-full p-6 space-y-4 relative overflow-hidden">
+        <h3 class="text-sm font-bold text-rose-600 font-outfit">📝 Perbarui Pengeluaran Ruko</h3>
+        <form action="/finance/expense/edit" method="POST" class="space-y-4 text-xs">
+            <input type="hidden" name="id" id="editExpenseId">
+            <div>
+                <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Kategori Pengeluaran</label>
+                <select name="category" id="editExpenseCategory" required class="w-full p-3 clay-input cursor-pointer">
+                    <option value="inventaris">Inventaris Fisik</option>
+                    <option value="operasional">Operasional Bulanan</option>
+                    <option value="lainnya">Lain-lain</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Nominal Biaya (Rp)</label>
+                <input type="number" name="amount" id="editExpenseAmount" required class="w-full p-3 clay-input">
+            </div>
+            <div>
+                <label class="block text-slate-500 font-bold mb-1 pl-1.5 uppercase tracking-wider text-[10px]">Deskripsi Kebutuhan</label>
+                <textarea name="description" id="editExpenseDescription" rows="3" required class="w-full p-3 clay-input"></textarea>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="closeExpenseModal()" class="bg-slate-100 border border-slate-200 text-slate-600 font-bold px-4 py-2.5 rounded-xl cursor-pointer">Batal</button>
+                <button type="submit" class="clay-btn clay-rose px-4 py-2.5 rounded-xl">Simpan Rincian</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Product modal helper
+    function openProductModal(btn) {
+        const id = btn.getAttribute('data-id');
+        const model = btn.getAttribute('data-model');
+        const variant = btn.getAttribute('data-variant');
+        const cost = btn.getAttribute('data-cost');
+        const sell = btn.getAttribute('data-sell');
+        const stock = btn.getAttribute('data-stock');
+        const category = btn.getAttribute('data-category');
+        const minStock = btn.getAttribute('data-min-stock');
+        const tracksImei = btn.getAttribute('data-tracks-imei');
+
+        document.getElementById('editProductId').value = id;
+        document.getElementById('editProductModel').value = model;
+        document.getElementById('editProductVariant').value = variant;
+        document.getElementById('editProductCost').value = cost;
+        document.getElementById('editProductSelling').value = sell;
+        document.getElementById('editProductStock').value = stock;
+        document.getElementById('editProductCategory').value = category;
+        document.getElementById('editProductMinStock').value = minStock;
+        const editTracksImeiEl = document.getElementById('editProductTracksImei');
+        if (editTracksImeiEl) {
+            editTracksImeiEl.checked = tracksImei === '1';
+        }
+        document.getElementById('productModal').classList.remove('hidden');
+    }
+    function closeProductModal() {
+        document.getElementById('productModal').classList.add('hidden');
+    }
+
+    // Expense modal helper
+    function openExpenseModal(btn) {
+        const id = btn.getAttribute('data-id');
+        const category = btn.getAttribute('data-category');
+        const amount = btn.getAttribute('data-amount');
+        const description = btn.getAttribute('data-description');
+        
+        document.getElementById('editExpenseId').value = id;
+        document.getElementById('editExpenseCategory').value = category;
+        document.getElementById('editExpenseAmount').value = amount;
+        document.getElementById('editExpenseDescription').value = description;
+        document.getElementById('expenseModal').classList.remove('hidden');
+    }
+    function closeExpenseModal() {
+        document.getElementById('expenseModal').classList.add('hidden');
+    }
+</script>
+
+<%- include('layouts/footer') %>

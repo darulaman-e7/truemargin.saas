@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Toko Baru -- TrueMargin Enterprise</title>
+    <meta name="description" content="Daftarkan toko Apple Store Anda dan mulai uji coba gratis 30 hari di TrueMargin.">
+    <!-- Social Tags (OpenGraph & Twitter Card) -->
+    <meta property="og:title" content="Daftar Toko Baru -- TrueMargin Enterprise">
+    <meta property="og:description" content="Daftarkan toko Apple Store Anda dan mulai uji coba gratis 30 hari di TrueMargin.">
+    <meta property="og:image" content="https://truemargin.space/images/social-preview.png">
+    <meta property="og:url" content="https://truemargin.space/auth/register-tenant">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="/css/tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            color: #0f172a;
+        }
+        .font-outfit {
+            font-family: 'Outfit', sans-serif !important;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen lg:h-screen lg:overflow-hidden p-4 bg-gradient-to-br from-slate-50 via-slate-100/50 to-sky-100/30 selection:bg-sky-500 selection:text-white">
+
+    <!-- Centered Clay Card (Compact layout to prevent vertical scrolling on desktop) -->
+    <div class="clay-card w-full max-w-[560px] p-6 md:p-8 bg-white my-auto">
+        
+        <!-- Logo & Header -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 shadow-[inset_1px_1px_3px_#fff,0_4px_12px_rgba(14,165,233,0.1)] mb-3 select-none">
+                <img src="/logoweb.png" alt="TrueMargin Logo" class="w-7 h-7 object-contain">
+            </div>
+            <h1 class="text-xl font-black font-outfit text-slate-800 tracking-tight leading-none">TrueMargin<span class="text-sky-500">Pro</span></h1>
+            <p class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mt-1">Daftar Toko / Ruko Baru</p>
+        </div>
+
+        <!-- Error Alerts (Clay style) -->
+        <% if (locals.error) { %>
+            <div class="clay-card bg-rose-50 border border-rose-100 text-rose-700 text-xs font-semibold py-2.5 px-4 mb-4 flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <span><%= error %></span>
+            </div>
+        <% } %>
+
+        <!-- Registration Form -->
+        <form action="/auth/register-tenant" method="POST" onsubmit="return validateForm(this)" class="space-y-4">
+            
+            <!-- Row 1: Company Info & Owner Name (2-Column Grid on desktop to save height) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 pl-1 select-none">
+                        Nama Perusahaan / Ruko
+                    </label>
+                    <input type="text" name="company_name" placeholder="iBox Store Surabaya" required
+                        class="w-full px-4 py-2.5 rounded-2xl clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 pl-1 select-none">
+                        Nama Owner / Pemilik
+                    </label>
+                    <input type="text" name="owner_name" placeholder="Hendry Wijaya" required
+                        class="w-full px-4 py-2.5 rounded-2xl clay-input text-xs">
+                </div>
+            </div>
+
+            <!-- Row 2: Email & Voucher Code (2-Column Grid on desktop to save height) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 pl-1 select-none">
+                        Email Owner (Untuk Login)
+                    </label>
+                    <input type="email" name="email" placeholder="owner@store.com" required
+                        class="w-full px-4 py-2.5 rounded-2xl clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 pl-1 select-none">
+                        Kode Voucher / Promo
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" name="promo_code" id="promoCodeInput" placeholder="TRIAL60"
+                            class="flex-grow px-4 py-2.5 rounded-2xl clay-input text-xs uppercase">
+                        <button type="button" onclick="checkVoucher()" class="clay-btn clay-blue px-4 py-2 text-[10px] font-black uppercase tracking-wider shadow-sm flex-shrink-0">Cek</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Promo Feedback Inline Placement -->
+            <p id="promoFeedback" class="text-[9px] mt-1 pl-1 font-bold hidden"></p>
+
+            <!-- Row 3: Password Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 pl-1 select-none">
+                        Kata Sandi
+                    </label>
+                    <input type="password" name="password" placeholder="••••••••" required
+                        class="w-full px-4 py-2.5 rounded-2xl clay-input text-xs">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 pl-1 select-none">
+                        Konfirmasi Sandi
+                    </label>
+                    <input type="password" name="confirm_password" placeholder="••••••••" required
+                        class="w-full px-4 py-2.5 rounded-2xl clay-input text-xs">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full py-3.5 clay-btn clay-blue font-black uppercase text-xs tracking-wider shadow-md mt-4 flex items-center justify-center gap-2">
+                Daftar Toko & Mulai Uji Coba
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+            </button>
+        </form>
+
+        <!-- Bottom Login Link -->
+        <div class="text-center mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 font-semibold select-none">
+            Sudah terdaftar? 
+            <a href="/auth/login" class="text-sky-500 font-extrabold hover:text-sky-600 transition-colors ml-1">Masuk ke Sistem &rarr;</a>
+        </div>
+    </div>
+
+    <script>
+        function validateForm(form) {
+            const pass = form.password.value;
+            const confirm = form.confirm_password.value;
+            if (pass !== confirm) {
+                alert('Gagal: Konfirmasi kata sandi tidak cocok.');
+                return false;
+            }
+            if (pass.length < 6) {
+                alert('Gagal: Kata sandi minimal harus 6 karakter.');
+                return false;
+            }
+            return true;
+        }
+
+        async function checkVoucher() {
+            const input = document.getElementById('promoCodeInput');
+            const feedback = document.getElementById('promoFeedback');
+            const code = input.value.trim();
+            if (!code) {
+                feedback.className = 'text-[9px] text-rose-600 mt-1 pl-1 font-semibold';
+                feedback.innerText = 'Harap isi kode voucher.';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/auth/check-promo?code=${encodeURIComponent(code)}`);
+                const data = await response.json();
+                if (data.valid) {
+                    feedback.className = 'text-[9px] text-emerald-600 mt-1 pl-1 font-bold';
+                    if (data.trial_extension_days > 0) {
+                        feedback.innerText = `Kupon Valid! Bonus uji coba +${data.trial_extension_days} hari akan ditambahkan setelah daftar.`;
+                    } else {
+                        feedback.innerText = `Kupon Valid! Potongan sebesar ${data.discount_percent > 0 ? data.discount_percent + '%' : 'Rp ' + data.discount_amount.toLocaleString('id-ID')} aktif saat perpanjangan.`;
+                    }
+                    feedback.classList.remove('hidden');
+                } else {
+                    feedback.className = 'text-[9px] text-rose-600 mt-1 pl-1 font-semibold';
+                    feedback.innerText = data.message;
+                    feedback.classList.remove('hidden');
+                }
+            } catch (error) {
+                feedback.className = 'text-[9px] text-rose-600 mt-1 pl-1 font-semibold';
+                feedback.innerText = 'Gagal memverifikasi kode voucher.';
+                feedback.classList.remove('hidden');
+            }
+        }
+    </script>
+
+</body>
+</html>

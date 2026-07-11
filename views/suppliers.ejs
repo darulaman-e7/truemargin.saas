@@ -1,0 +1,334 @@
+<%- include('layouts/header') %>
+
+<!-- Page Title -->
+<div class="mb-8 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-100 text-amber-600 text-[9px] font-black uppercase tracking-wider font-outfit">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                Supplier
+            </span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 tracking-tight font-outfit leading-none">Mitra Supplier &amp; Restok Stok</h2>
+        <p class="text-xs text-slate-400 mt-1.5 font-medium">Kelola vendor mitra supplier iPhone dan buat nota pesanan pasokan restok stok barang.</p>
+    </div>
+</div>
+
+<!-- ═══ FORMS ROW ═══ -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 relative z-10">
+
+    <!-- Form Daftar Supplier -->
+    <div class="clay-card p-6 h-fit">
+        <h3 class="text-[10px] font-black mb-5 text-blue-600 flex items-center gap-2 font-outfit uppercase tracking-widest">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Daftarkan Supplier Baru
+        </h3>
+
+        <form action="/finance/suppliers/add" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Nama Supplier / Vendor</label>
+                <input type="text" name="name" placeholder="PT. Apple Indonesia Distributor" required
+                    class="w-full p-3 clay-input text-xs font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Nomor Kontak</label>
+                <input type="text" name="contact" placeholder="0812-3456-7890" required
+                    class="w-full p-3 clay-input text-xs font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Alamat Pergudangan</label>
+                <textarea name="address" rows="2" placeholder="Alamat lengkap distributor..." required
+                    class="w-full p-3 clay-input text-xs font-medium text-slate-700 resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 clay-btn clay-blue text-[11px] font-black uppercase tracking-wider">
+                Simpan Supplier
+            </button>
+        </form>
+    </div>
+
+    <!-- Form Buat PO Restok -->
+    <div class="lg:col-span-2 clay-card p-6">
+        <h3 class="text-[10px] font-black mb-5 text-amber-600 flex items-center gap-2 font-outfit uppercase tracking-widest">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            Buat Nota Pembelian Restok (PO)
+        </h3>
+
+        <% if (suppliers.length === 0 || products.length === 0) { %>
+            <!-- Prerequisite Warning -->
+            <div class="flex flex-col items-center justify-center py-10 text-center">
+                <div class="w-14 h-14 rounded-2xl clay-amber flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    </svg>
+                </div>
+                <p class="text-sm font-black text-slate-700 font-outfit">Prasyarat Belum Terpenuhi</p>
+                <p class="text-xs text-slate-500 mt-1 max-w-xs">Pastikan sudah ada minimal <strong>1 Supplier</strong> dan <strong>1 Produk iPhone</strong> di menu Gudang sebelum membuat PO.</p>
+            </div>
+        <% } else { %>
+            <form action="/finance/suppliers/restock" method="POST" onsubmit="return validateRestockForm(this)">
+                <!-- Grid 2 kolom di atas -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+
+                    <!-- Cabang -->
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Cabang Penanggung Jawab</label>
+                        <% if (user.role === 'owner') { %>
+                            <select name="branch_id" required class="w-full p-3 clay-input text-xs font-medium text-slate-700 cursor-pointer">
+                                <% branches.forEach(branch => { %>
+                                    <option value="<%= branch.id %>"><%= branch.name %></option>
+                                <% }) %>
+                            </select>
+                        <% } else { %>
+                            <input type="hidden" name="branch_id" value="<%= user.branchId %>">
+                            <input type="text" readonly value="<%= branches[0] ? branches[0].name : 'Cabang Saya' %>" class="w-full p-3 clay-input text-xs font-medium text-slate-500 bg-slate-50 border-slate-100 cursor-not-allowed">
+                        <% } %>
+                    </div>
+
+                    <!-- Supplier -->
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Pilih Mitra Supplier</label>
+                        <select name="supplier_id" required class="w-full p-3 clay-input text-xs font-medium text-slate-700 cursor-pointer">
+                            <% suppliers.forEach(sup => { %>
+                                <option value="<%= sup.id %>"><%= sup.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <!-- Produk iPhone -->
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Pilih Unit iPhone</label>
+                        <select name="product_id" required class="w-full p-3 clay-input text-xs font-medium text-slate-700 cursor-pointer">
+                            <% products.forEach(prod => { %>
+                                <option value="<%= prod.id %>" data-tracks-imei="<%= prod.tracks_imei ? '1' : '0' %>">
+                                    <%= prod.model_name %> -- <%= prod.variant || '-' %> · Cabang: <%= prod.branch_name || 'Aktif' %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <!-- Input Nomor IMEI -->
+                    <div class="md:col-span-2">
+                        <% if (planTier === 'enterprise' || user.role === 'super_admin') { %>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Nomor Seri IMEI (Pisahkan dengan koma jika lebih dari 1)</label>
+                            <textarea id="restockImeis" name="imeis" placeholder="Contoh: IMEI-15PM-001, IMEI-15PM-002, ..." rows="2" required
+                                class="w-full p-3 clay-input text-xs font-medium text-slate-700 resize-none"></textarea>
+                        <% } else { %>
+                            <label class="block text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1.5 pl-1">Nomor Seri IMEI (Khusus Paket Enterprise)</label>
+                            <textarea id="restockImeis" name="imeis" placeholder="Fitur pelacakan IMEI dinonaktifkan untuk paket Anda. Harap upgrade ke Paket Enterprise." rows="2" disabled
+                                class="w-full p-3 clay-input text-xs font-medium text-slate-400 bg-slate-50 border-slate-100 cursor-not-allowed resize-none"></textarea>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Harga & Qty + Tombol -->
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 items-end">
+                    <div class="col-span-1">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Harga Modal / Unit (Rp)</label>
+                        <input type="number" name="cost_price" placeholder="16500000" required
+                            class="w-full p-3 clay-input text-xs font-medium text-slate-700">
+                    </div>
+
+                    <div class="col-span-1">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Jumlah Qty</label>
+                        <input type="number" name="quantity" min="1" placeholder="5" required
+                            class="w-full p-3 clay-input text-xs font-medium text-slate-700">
+                    </div>
+
+                    <div class="col-span-2 md:col-span-1">
+                        <button type="submit" class="w-full py-3.5 clay-btn clay-amber text-[11px] font-black uppercase tracking-wider">
+                            ✓ Proses Restok
+                        </button>
+                    </div>
+                </div>
+            </form>
+        <% } %>
+    </div>
+</div>
+
+<!-- ═══ TABEL SUPPLIER ═══ -->
+<div class="clay-card p-6 mb-6 relative z-10">
+    <h3 class="text-[10px] font-black mb-5 text-blue-600 uppercase tracking-widest font-outfit">Daftar Rekanan Supplier</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+            <thead>
+                <tr class="border-b-2 border-slate-100">
+                    <th class="pb-3 pl-2 text-[10px] font-black text-slate-400 uppercase tracking-wider">Nama Vendor</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider">Telepon</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider">Alamat</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                <% if (suppliers.length === 0) { %>
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-slate-400 italic text-xs">Belum ada rekanan supplier terdaftar.</td>
+                    </tr>
+                <% } else { %>
+                    <% suppliers.forEach(sup => { %>
+                        <tr class="hover:bg-slate-50/60 transition">
+                            <td class="py-3 pl-2 font-bold text-slate-800 font-outfit"><%= sup.name %></td>
+                            <td class="py-3 text-slate-500"><%= sup.contact %></td>
+                            <td class="py-3 text-slate-500 max-w-xs truncate"><%= sup.address %></td>
+                            <td class="py-3 text-center">
+                                <div class="inline-flex gap-1.5">
+                                    <button data-id="<%= sup.id %>" data-name="<%= sup.name %>" data-contact="<%= sup.contact %>" data-address="<%= sup.address %>" onclick="openEditModal(this)"
+                                         class="clay-btn clay-blue px-3 py-1.5 text-[10px] font-black cursor-pointer">Edit</button>
+                                    <a href="/finance/suppliers/delete/<%= sup.id %>"
+                                        onclick="return confirm('Hapus supplier ini?')"
+                                        class="clay-btn clay-rose px-3 py-1.5 text-[10px] font-black">Hapus</a>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══ TABEL LOG PO ═══ -->
+<div class="clay-card p-6 relative z-10">
+    <h3 class="text-[10px] font-black mb-5 text-emerald-600 uppercase tracking-widest font-outfit">Log Pembelian & Restok Stok (PO)</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+            <thead>
+                <tr class="border-b-2 border-slate-100">
+                    <th class="pb-3 pl-2 text-[10px] font-black text-slate-400 uppercase tracking-wider">Waktu PO</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider">Cabang</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider">Supplier</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider">iPhone</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Qty</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right">Harga Modal</th>
+                    <th class="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right">Total</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                <% if (purchaseOrders.length === 0) { %>
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-400 italic text-xs">Belum ada riwayat pesanan restok terdaftar.</td>
+                    </tr>
+                <% } else { %>
+                    <% purchaseOrders.forEach(po => { %>
+                        <tr class="hover:bg-slate-50/60 transition">
+                            <td class="py-3 pl-2 text-slate-400 font-medium"><%= new Date(po.purchase_date).toLocaleString('id-ID') %></td>
+                            <td class="py-3 font-semibold text-slate-600"><%= po.branch_name %></td>
+                            <td class="py-3 text-slate-500"><%= po.supplier_name %></td>
+                            <td class="py-3 font-bold text-slate-800 font-outfit">
+                                <%= po.model_name %>
+                                <span class="text-slate-400 font-normal text-[10px] block"><%= po.variant %></span>
+                            </td>
+                            <td class="py-3 text-center font-black text-sky-600"><%= po.quantity %> unit</td>
+                            <td class="py-3 text-right text-slate-500">Rp <%= parseFloat(po.cost_price || 0).toLocaleString('id-ID') %></td>
+                            <td class="py-3 text-right font-bold text-rose-600">Rp <%= (parseFloat(po.cost_price || 0) * parseInt(po.quantity || 1)).toLocaleString('id-ID') %></td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══ MODAL EDIT SUPPLIER ═══ -->
+<div id="editSupplierModal" class="fixed inset-0 bg-slate-900/30 backdrop-blur-sm hidden items-center justify-center z-50 p-4" style="display:none;">
+    <div class="clay-card max-w-md w-full p-7 relative">
+        <button onclick="closeEditModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold transition">✕</button>
+        <h3 class="text-sm font-black text-blue-600 font-outfit mb-5">Edit Data Supplier</h3>
+        <form action="/finance/suppliers/edit" method="POST" class="space-y-4">
+            <input type="hidden" name="id" id="editSupplierId">
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Nama Supplier</label>
+                <input type="text" name="name" id="editSupplierName" required class="w-full p-3 clay-input text-xs font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Nomor Kontak</label>
+                <input type="text" name="contact" id="editSupplierContact" required class="w-full p-3 clay-input text-xs font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Alamat</label>
+                <textarea name="address" id="editSupplierAddress" rows="3" required class="w-full p-3 clay-input text-xs font-medium text-slate-700 resize-none"></textarea>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 clay-btn text-[11px] font-black text-slate-500" style="background:#f1f5f9; border-color:#fff;">Batal</button>
+                <button type="submit" class="flex-1 py-2.5 clay-btn clay-blue text-[11px] font-black">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function validateRestockForm(form) {
+        const planTier = '<%= planTier %>';
+        if (planTier !== 'enterprise') {
+            return true;
+        }
+
+        const qty = parseInt(form.quantity.value) || 0;
+        const imeisVal = form.imeis ? form.imeis.value.trim() : '';
+        
+        // Pemisahan koma dan filter kosong
+        const imeiList = imeisVal.split(',').map(i => i.trim()).filter(i => i.length > 0);
+        
+        const productSelect = form.product_id;
+        const selectedOption = productSelect ? productSelect.options[productSelect.selectedIndex] : null;
+        const productTracksImei = selectedOption && selectedOption.dataset.tracksImei === '1';
+        if (!productTracksImei) {
+            return true;
+        }
+
+        if (imeiList.length !== qty) {
+            alert(`Gagal memproses PO: Jumlah IMEI yang diinput (${imeiList.length}) harus tepat sama dengan Jumlah Qty (${qty}).\nHarap periksa kembali.`);
+            return false;
+        }
+        return true;
+    }
+
+    <% if (planTier === 'enterprise' || user.role === 'super_admin') { %>
+    (function() {
+        const productSelect = document.querySelector('select[name="product_id"]');
+        const imeisTextarea = document.getElementById('restockImeis');
+        if (!productSelect || !imeisTextarea) return;
+
+        function toggleImeiRequirement() {
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            const productTracksImei = selectedOption && selectedOption.dataset.tracksImei === '1';
+            const wrapper = imeisTextarea.closest('div');
+            if (productTracksImei) {
+                if (wrapper) wrapper.classList.remove('hidden');
+                imeisTextarea.required = true;
+            } else {
+                if (wrapper) wrapper.classList.add('hidden');
+                imeisTextarea.required = false;
+            }
+        }
+
+        productSelect.addEventListener('change', toggleImeiRequirement);
+        toggleImeiRequirement();
+    })();
+    <% } %>
+
+    function openEditModal(btn) {
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        const contact = btn.getAttribute('data-contact');
+        const address = btn.getAttribute('data-address');
+        document.getElementById('editSupplierId').value = id;
+        document.getElementById('editSupplierName').value = name;
+        document.getElementById('editSupplierContact').value = contact;
+        document.getElementById('editSupplierAddress').value = address;
+        const modal = document.getElementById('editSupplierModal');
+        modal.style.display = 'flex';
+    }
+    function closeEditModal() {
+        document.getElementById('editSupplierModal').style.display = 'none';
+    }
+    // Tutup modal klik di luar
+    document.getElementById('editSupplierModal').addEventListener('click', function(e) {
+        if (e.target === this) closeEditModal();
+    });
+</script>
+
+<%- include('layouts/footer') %>
