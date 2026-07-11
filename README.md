@@ -1,6 +1,6 @@
 <div align="center">
 
-# iFinance Pro
+# truemargin.pro
 
 ### Sistem Manajemen Keuangan Multi-Cabang & Multi-Tenant (SaaS)
 
@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-MIT-fbbf24?style=flat-square)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Active-22c55e?style=flat-square)]()
 
-**iFinance Pro** adalah platform ERP keuangan multi-tenant (SaaS) berbasis web untuk manajemen multi-cabang toko ritel iPhone. Platform ini menyediakan kontrol akses berbasis peran dan izin (RBAC), paket langganan berjenjang dengan kuota otomatis, laporan keuangan real-time, manajemen stok dan supplier, serta panduan onboarding interaktif untuk pengguna baru.
+**truemargin.pro** adalah platform ERP keuangan multi-tenant (SaaS) berbasis web untuk manajemen multi-cabang toko ritel iPhone. Platform ini menyediakan kontrol akses berbasis peran dan izin (RBAC), paket langganan berjenjang dengan kuota otomatis, laporan keuangan real-time, manajemen stok dan supplier, serta panduan onboarding interaktif untuk pengguna baru.
 
 </div>
 
@@ -146,8 +146,8 @@
 
 **1. Clone repository**
 ```bash
-git clone https://github.com/gempurbudianarki/iFinance-Pro-SaaS-System.git
-cd iFinance-Pro-SaaS-System
+git clone https://github.com/gempurbudianarki/truemargin.saas.git
+cd truemargin.saas
 ```
 
 **2. Install dependencies**
@@ -316,7 +316,7 @@ iFinance-Pro-SaaS-System/
 
 ## Sistem Autentikasi & Peran
 
-iFinance Pro menggunakan Role-Based Access Control (RBAC) berbasis permission-string, didefinisikan secara terpusat di [`config/permissions.js`](config/permissions.js) (`ROLE_PERMISSIONS` + `hasPermission(role, permission)`), dengan empat peran (kolom `role ENUM` di tabel `users`):
+truemargin.pro menggunakan Role-Based Access Control (RBAC) berbasis permission-string, didefinisikan secara terpusat di [`config/permissions.js`](config/permissions.js) (`ROLE_PERMISSIONS` + `hasPermission(role, permission)`), dengan empat peran (kolom `role ENUM` di tabel `users`):
 
 | Peran | Cakupan Akses | Deskripsi |
 |-------|----------------|-----------|
@@ -429,7 +429,7 @@ Semua route diprefix sesuai mount point-nya di `app.js` (`/auth`, `/finance`, `/
 
 ## Keamanan Lanjutan & Batasan Kuota (SaaS Plan Tiers)
 
-Aplikasi iFinance Pro dilengkapi dengan sistem pembatasan kuota sumber daya (resource limits) dan pengamanan tingkat industri untuk mencegah eksploitasi data serta menjamin keadilan alokasi sumber daya server antar penyewa (tenants).
+Aplikasi truemargin.pro dilengkapi dengan sistem pembatasan kuota sumber daya (resource limits) dan pengamanan tingkat industri untuk mencegah eksploitasi data serta menjamin keadilan alokasi sumber daya server antar penyewa (tenants).
 
 ### 1. Pembagian Kuota Toko Berdasarkan Paket (Resource Quotas)
 
@@ -445,7 +445,7 @@ Setiap penyewa toko (company) secara ketat dibatasi jumlah data aktifnya berdasa
 
 ### 2. Log Audit Pendeteksian Impersonasi (Audit Trail)
 
-- iFinance Pro menyediakan fitur impersonasi di mana Super Admin platform dapat masuk sementara ke dashboard penyewa sebagai Owner untuk membantu menangani kendala teknis.
+- truemargin.pro menyediakan fitur impersonasi di mana Super Admin platform dapat masuk sementara ke dashboard penyewa sebagai Owner untuk membantu menangani kendala teknis.
 - Guna mencegah penyalahgunaan wewenang dan manipulasi data kas oleh Super Admin, platform menggunakan Node.js `AsyncLocalStorage` sebagai global context middleware.
 - Setiap log perubahan kas, stok, maupun karyawan secara transparan mencatat bendera `is_impersonating = 1` serta ID asli Super Admin yang melakukan manipulasi data di audit log.
 
@@ -466,7 +466,7 @@ Setiap penyewa toko (company) secara ketat dibatasi jumlah data aktifnya berdasa
 **Gempur Budi Anarki**
 [GitHub: gempurbudianarki](https://github.com/gempurbudianarki)
 
-Lead Developer & Architect — bertanggung jawab atas arsitektur sistem, backend development, database design, dan implementasi fitur utama iFinance Pro.
+Lead Developer & Architect — bertanggung jawab atas arsitektur sistem, backend development, database design, dan implementasi fitur utama truemargin.pro.
 
 Spesialisasi: Full-Stack Web Development, Database Architecture, System Design & ERP, UI/UX Engineering.
 
@@ -515,7 +515,7 @@ chore:    Maintenance
 ```
 MIT License
 
-Copyright (c) 2025 Gempur Budi Anarki & Darul Aman
+Copyright (c) 2025 truemargin.pro — Gempur Budi Anarki & Darul Aman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -536,12 +536,12 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
 <div align="center">
 
-[![Star](https://img.shields.io/github/stars/gempurbudianarki/iFinance-Pro-SaaS-System?style=social)](https://github.com/gempurbudianarki/iFinance-Pro-SaaS-System)
-[![Fork](https://img.shields.io/github/forks/gempurbudianarki/iFinance-Pro-SaaS-System?style=social)](https://github.com/gempurbudianarki/iFinance-Pro-SaaS-System/fork)
+[![Star](https://img.shields.io/github/stars/gempurbudianarki/truemargin.saas?style=social)](https://github.com/gempurbudianarki/truemargin.saas)
+[![Fork](https://img.shields.io/github/forks/gempurbudianarki/truemargin.saas?style=social)](https://github.com/gempurbudianarki/truemargin.saas/fork)
 
 Made by **Gempur Budi Anarki** & **Darul Aman**
 
-&copy; 2025 iFinance Pro — All Rights Reserved
+&copy; 2025 truemargin.pro — All Rights Reserved
 
 </div>
 # truemargin.saas
