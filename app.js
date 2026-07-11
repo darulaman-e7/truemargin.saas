@@ -425,6 +425,10 @@ const auditRoutes      = require('./routes/auditRoutes');
 const superAdminRoutes = require('./routes/superAdminRoutes');
 const billingRoutes    = require('./routes/billingRoutes');
 const authController   = require('./controllers/authController');
+const checkVerified    = require('./middlewares/verifyMiddleware');
+
+// Pasang middleware verifikasi email global
+app.use(checkVerified);
 
 // ── 6. Route Map ─────────────────────────────────────────────
 

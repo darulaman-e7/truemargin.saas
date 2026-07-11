@@ -20,8 +20,9 @@
     "helmet": "^8.2.0",
     "multer": "^2.2.0",
     "mysql2": "^3.9.7",
-    "resend": "^4.0.1",
-    "node-cron": "^3.0.3"
+    "node-cron": "^3.0.3",
+    "nodemailer": "^9.0.3",
+    "resend": "^4.0.1"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.2",

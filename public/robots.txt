@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /welcome
+Allow: /legal/privacy
+Allow: /legal/terms
+Allow: /legal/refund
+Allow: /auth/login
+Allow: /auth/register-tenant
+Disallow: /auth/
+Disallow: /finance/
+Disallow: /branches/
+Disallow: /super-admin/
+
+Sitemap: https://truemargin.space/sitemap.xml

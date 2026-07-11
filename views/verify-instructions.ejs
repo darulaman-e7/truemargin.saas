@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Email - TrueMargin</title>
+    
+    <!-- Google Fonts & Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+        
+        .clay-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 32px;
+            box-shadow: 
+                35px 35px 70px -10px rgba(148, 163, 184, 0.2), 
+                -35px -35px 70px 0px rgba(255, 255, 255, 0.9),
+                inset 0px 1px 0px 0px rgba(255, 255, 255, 0.5),
+                inset 0px -8px 32px 0px rgba(148, 163, 184, 0.05);
+        }
+        
+        .clay-btn-indigo {
+            background: #6366f1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0px 8px 16px rgba(99, 102, 241, 0.2),
+                inset 0px 1px 1px rgba(255, 255, 255, 0.3),
+                inset 0px -4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .clay-btn-indigo:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 
+                0px 12px 20px rgba(99, 102, 241, 0.3),
+                inset 0px 1px 1px rgba(255, 255, 255, 0.4);
+        }
+
+        .clay-btn-indigo:active {
+            transform: translateY(0);
+        }
+
+        .clay-btn-white {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 
+                0px 4px 6px rgba(15, 23, 42, 0.05),
+                inset 0px 1px 0px rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .clay-btn-white:hover {
+            background: #f8fafc;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full p-8 clay-card relative overflow-hidden text-center">
+        <!-- Accent Glow -->
+        <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 space-y-6">
+            <!-- Brand Logo Header -->
+            <div class="space-y-1">
+                <h1 class="text-2xl font-black text-slate-800 tracking-tight font-outfit uppercase">TrueMargin</h1>
+                <span class="text-[9px] font-black text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md uppercase tracking-wider font-outfit">Verifikasi Email Diperlukan</span>
+            </div>
+
+            <!-- Verification Icon -->
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-indigo-500 to-sky-500 p-0.5 shadow-lg shadow-indigo-500/20 flex items-center justify-center">
+                <div class="w-full h-full rounded-[22px] bg-white flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-indigo-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 19v-8.93a2 2 0 01.89-1.664l8-5.333a2 2 0 012.22 0l8 5.333A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Instructions Text -->
+            <div class="space-y-2">
+                <h3 class="text-lg font-extrabold text-slate-800 font-outfit">Periksa Kotak Masuk Email Anda</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Kami telah mengirimkan tautan verifikasi ke email:<br>
+                    <strong class="text-indigo-600 font-bold break-all"><%= email %></strong>
+                </p>
+                <p class="text-[10px] text-slate-400 leading-relaxed px-4 pt-1">
+                    Silakan klik tautan di dalam email tersebut untuk mengaktifkan akun Anda dan melanjutkan ke langkah pemilihan paket berlangganan.
+                </p>
+            </div>
+
+            <!-- Status Banners -->
+            <% if (resendSuccess) { %>
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-2.5 justify-center">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]"></span>
+                    <span>Tautan verifikasi baru berhasil dikirim ulang!</span>
+                </div>
+            <% } %>
+
+            <% if (error) { %>
+                <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-100 text-rose-800 text-[10px] font-bold flex items-center gap-2.5 justify-center">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <!-- Interactive Action buttons -->
+            <div class="pt-4 space-y-2">
+                <form action="/auth/resend-verification" method="POST">
+                    <input type="hidden" name="email" value="<%= email %>">
+                    <button type="submit" class="cursor-pointer w-full py-3.5 clay-btn-indigo text-white font-extrabold rounded-2xl text-xs uppercase tracking-wider">
+                        Kirim Ulang Email Verifikasi ⚡
+                    </button>
+                </form>
+                
+                <div class="flex gap-2">
+                    <!-- Tombol cek verifikasi manual -->
+                    <button onclick="window.location.reload();" class="cursor-pointer w-1/2 py-2.5 clay-btn-white text-slate-600 font-bold rounded-2xl text-[10px] uppercase tracking-wider">
+                        Sudah Verifikasi
+                    </button>
+                    <!-- Keluar / Logout -->
+                    <a href="/auth/logout" class="w-1/2 py-2.5 clay-btn-white text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-bold rounded-2xl text-[10px] uppercase tracking-wider flex items-center justify-center">
+                        Keluar / Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

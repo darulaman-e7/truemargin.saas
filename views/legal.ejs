@@ -9,7 +9,16 @@
     <meta property="og:title" content="<%= title %> -- TrueMargin">
     <meta property="og:description" content="Dokumen hukum resmi TrueMargin Enterprise SaaS - Syarat dan ketentuan, kebijakan privasi, dan pengembalian dana.">
     <meta property="og:image" content="https://truemargin.space/images/social-preview.png">
-    <meta property="og:url" content="https://truemargin.space/legal/privacy">
+    <% 
+      let canonicalPath = '/legal/privacy';
+      if (title.includes('Syarat')) {
+        canonicalPath = '/legal/terms';
+      } else if (title.includes('Refund') || title.includes('Pengembalian')) {
+        canonicalPath = '/legal/refund';
+      }
+    %>
+    <meta property="og:url" content="https://truemargin.space<%= canonicalPath %>">
+    <link rel="canonical" href="https://truemargin.space<%= canonicalPath %>">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="/css/tailwind.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
